@@ -3,7 +3,7 @@ import { FakeConsoleOutput } from '@/lib/logger.fakes';
 import { FakeGameEventPublisher } from '@/services/IGameEventPublisher.fakes';
 import { CursorBroadcaster } from '@/services/cursor/CursorBroadcaster';
 import { FakeCursorSeats } from '@/services/cursor/CursorBroadcaster.fakes';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { CURSOR_MIN_INTERVAL_MS, CursorInbox } from './cursor-inbox';
 
 // A clock the spec advances by hand, so throttling needs no real waiting.

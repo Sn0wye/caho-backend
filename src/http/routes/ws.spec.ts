@@ -1,6 +1,6 @@
 import { type TestApp, buildTestApp, signedInAs } from '@/app.fakes';
 import { ROOM_CODE, findPlayer, makePlayer, makeRoom } from '@/services/room/RoomService.fixtures';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { WebSocket } from 'ws';
 
 // The WS route over a real socket: @fastify/websocket 9 has no inject helper.

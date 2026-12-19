@@ -7,7 +7,7 @@ import {
   serializerCompiler,
   validatorCompiler
 } from 'fastify-type-provider-zod';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { checkRoutes } from './checks';
 import { FakeReadinessPostgres, FakeReadinessRedis } from './checks.fakes';
 

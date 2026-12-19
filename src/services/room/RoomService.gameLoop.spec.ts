@@ -1,5 +1,5 @@
 import { BadRequestError, ForbiddenError, NotFoundError } from '@/errors';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import {
   ROOM_CODE,
   buildService,
@@ -93,7 +93,7 @@ describe('RoomService.startGame', () => {
 
     expect(start.room.status).toBe('IN_PROGRESS');
     expect(start.room.round).toBe(1);
-    expect(start.judgeId).toBe(start.room.judgeId);
+    expect<string | null>(start.judgeId).toBe(start.room.judgeId);
     expect(start.room.currentBlackCardId).toBe(start.blackCard.id);
     // Round 1 itself is opened by RoundLifecycle (#25).
     expect(await store.rounds.find(ROOM_CODE, 1)).toBeNull();

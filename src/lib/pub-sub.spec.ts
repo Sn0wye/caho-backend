@@ -2,7 +2,7 @@ import type { RoomEvent } from '@/contracts';
 import { TelemetryTestHarness } from '@/lib/telemetry.fakes';
 import { traceOperation } from '@/lib/tracing';
 import type { Redis } from 'ioredis';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { buildLogger } from './logger';
 import { FakeConsoleOutput } from './logger.fakes';
 import { Pubsub } from './pub-sub';

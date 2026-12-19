@@ -10,7 +10,7 @@ import { FakeGameEventPublisher } from '@/services/IGameEventPublisher.fakes';
 import { RoundLifecycle } from '@/services/round/RoundLifecycle';
 import { FakeRoundTimerStore } from '@/services/round/RoundTimerStore.fakes';
 import { graceKey, playKey } from '@/services/round/deadlineKeys';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { BlackCardDeck } from './BlackCardDeck';
 import { RoomOrchestrator } from './RoomOrchestrator';
 import {
@@ -186,9 +186,9 @@ describe('RoomOrchestrator.startRoom', () => {
       'player-a',
       'player-b'
     ]);
-    expect(round?.judgeId).toBe(room?.judgeId);
+    expect<string | null | undefined>(round?.judgeId).toBe(room?.judgeId);
     expect(timers.armed.get(playKey(round?.id ?? ''))).toBe(60);
-    expect(publisher.published.at(-1)?.event).toEqual({
+    expect<unknown>(publisher.published.at(-1)?.event).toEqual({
       event: 'room.round-start',
       payload: {
         roundNumber: 1,

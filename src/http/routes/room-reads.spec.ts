@@ -9,7 +9,7 @@ import {
   makeRoom,
   makeRound
 } from '@/services/room/RoomService.fixtures';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'bun:test';
 
 // Room reads through the whole app as a signed-in User: auth, validation,
 // RoomView and the response schemas together. issue #26 (and #27 for /players).

@@ -1,0 +1,4 @@
+[run]
+# Package bins with a `#!/usr/bin/env node` shebang (drizzle-kit, tsc) run on
+# Bun too, so no script needs Node installed. Same as `bun --bun` per command.
+bun = true

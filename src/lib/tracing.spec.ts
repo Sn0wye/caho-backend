@@ -1,5 +1,5 @@
 import { SpanStatusCode } from '@opentelemetry/api';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { TelemetryTestHarness } from './telemetry.fakes';
 import { activeTraceFields, traceBackground, traceOperation } from './tracing';
 

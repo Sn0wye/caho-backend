@@ -1,6 +1,6 @@
 import { buildLogger } from '@/lib/logger';
 import { FakeConsoleOutput } from '@/lib/logger.fakes';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { closeServerResources, runServer } from './runtime';
 import { FakeServerProcess, FakeServerResources } from './runtime.fakes';
 

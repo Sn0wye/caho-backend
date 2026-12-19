@@ -6,19 +6,20 @@
   "type": "module",
   "private": true,
   "engines": {
-    "node": ">=24.15.0"
+    "bun": ">=1.5.0"
   },
   "scripts": {
-    "dev": "dotenv tsx watch src/server.ts",
-    "start": "dotenv node dist/server.js",
-    "build": "tsup",
-    "test": "dotenv -e .env.test vitest",
+    "dev": "bun --watch src/server.ts",
+    "start": "bun --no-install dist/server.js",
+    "build": "bun run build.ts",
+    "test": "bun test --env-file=.env.test --parallel",
+    "test:db": "bun --env-file=.env.test run db:migrate && RUN_DB_MIGRATIONS=true bun test --env-file=.env.test src/repositories/game-store",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "dotenv drizzle-kit migrate",
+    "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "dotenv tsx scripts/seed.ts",
-    "db:setup": "dotenv tsx src/migrate.ts",
-    "typecheck": "tsc --noEmit",
+    "db:seed": "bun scripts/seed.ts",
+    "db:setup": "bun src/migrate.ts",
+    "typecheck": "bun check --no-script",
     "clean": "git clean -xdf node_modules",
     "check": "biome check .",
     "check:fix": "biome check . --apply"
@@ -59,17 +60,11 @@
     "zod": "3.25.28"
   },
   "devDependencies": {
-    "@types/node": "^20.12.8",
+    "@types/bun": "^1.5.0",
     "@types/pg": "^8.11.5",
     "@types/ws": "^8.5.10",
     "biome": "^0.3.3",
-    "dotenv-cli": "^7.3.0",
-    "drizzle-kit": "^0.21.2",
-    "tsup": "^8.0.2",
-    "tsx": "^4.7.0",
-    "typescript": "^5.5.2",
-    "vite-tsconfig-paths": "^4.3.1",
-    "vitest": "^1.2.2"
+    "drizzle-kit": "^0.21.2"
   },
-  "packageManager": "pnpm@10.33.2+sha512.a90faf6feeab71ad6c6e57f94e0fe1a12f5dcc22cd754db40ae9593eb6a3e0b6b12e3540218bb37ae083404b1f2ce6db2a4121e979829b4aff94b99f49da1cf8"
+  "packageManager": "bun@1.5.0"
 }

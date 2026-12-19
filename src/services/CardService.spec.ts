@@ -1,5 +1,5 @@
 import type { Room, WhiteCard } from '@/schemas';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'bun:test';
 import type { BlackCard } from '@/repositories/cards';
 import { InMemoryGameStore } from '@/repositories/game-store/InMemoryGameStore';
 import { CardService } from './CardService';

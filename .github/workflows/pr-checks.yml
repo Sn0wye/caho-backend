@@ -23,25 +23,21 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Node
-        uses: actions/setup-node@v7
+      # Same Bun as the Dockerfile's oven/bun image. No install cache: a cold
+      # `bun ci` (~3 s) costs about what restoring a cache does.
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          node-version: "24.15.0"
-          package-manager-cache: false
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          cache: true
+          bun-version: "1.5.0"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun ci
 
       - name: Test
-        run: pnpm exec dotenv -e .env.test -- vitest run
+        run: bun run test
 
       - name: Type check
-        run: pnpm typecheck
+        run: bun run typecheck
 
   # The game-store contract against a real Postgres (issue #24): verifies the
   # idempotent phase claim and expired-Round sweep SQL that ADR-0003 relies on.
@@ -70,21 +66,15 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Node
-        uses: actions/setup-node@v7
+      # Same Bun as the Dockerfile's oven/bun image. No install cache: a cold
+      # `bun ci` (~3 s) costs about what restoring a cache does.
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          node-version: "24.15.0"
-          package-manager-cache: false
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          cache: true
+          bun-version: "1.5.0"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun ci
 
       - name: Contract tests
-        env:
-          RUN_DB_MIGRATIONS: "true"
-        run: pnpm exec dotenv -e .env.test -- vitest run src/repositories/game-store
+        run: bun run test:db

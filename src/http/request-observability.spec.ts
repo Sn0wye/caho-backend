@@ -8,7 +8,7 @@ import { fastifyWebsocket } from '@fastify/websocket';
 import { SpanStatusCode } from '@opentelemetry/api';
 import { type FastifyBaseLogger, fastify } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { WebSocket } from 'ws';
 import { ZodError } from 'zod';
 import {

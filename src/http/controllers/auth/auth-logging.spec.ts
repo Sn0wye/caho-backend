@@ -10,7 +10,7 @@ import {
   serializerCompiler,
   validatorCompiler
 } from 'fastify-type-provider-zod';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { FakeAuthLogService } from './auth-logging.fakes';
 import { signInController } from './sign-in';
 import { signOutController } from './sign-out';

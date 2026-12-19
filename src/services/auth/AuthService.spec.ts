@@ -1,7 +1,7 @@
 import { UnauthorizedError } from '@/errors';
 import type { UserSchema } from '@/schemas';
 import { hash } from '@/utils/password';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { AuthService } from './AuthService';
 import { FakeUserRepository } from './AuthService.fakes';
 import { SessionService } from './SessionService';

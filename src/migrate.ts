@@ -11,7 +11,7 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 // base card pack. Both steps are idempotent, so it is safe on every deploy.
 // Without it a fresh container had an empty card pool and no game could start.
 // Runs with prod deps only (drizzle-orm's migrator, not drizzle-kit).
-// Usage: `node dist/migrate.js` (image) or `pnpm db:setup` (local).
+// Usage: `bun dist/migrate.js` (image) or `bun run db:setup` (local).
 async function setupDatabase(): Promise<void> {
   // Same bookkeeping table as drizzle.config.ts, so drizzle-kit and this
   // runner agree on which migrations already ran.

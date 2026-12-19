@@ -9,8 +9,8 @@ dist
 .opencode/
 .agents/
 scripts/
+bench/
 drizzle.config.ts
-vitest*
 **/*.spec.ts
 test.html
 docs/

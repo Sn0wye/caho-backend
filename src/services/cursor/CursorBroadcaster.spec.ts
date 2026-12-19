@@ -1,5 +1,5 @@
 import { FakeGameEventPublisher } from '@/services/IGameEventPublisher.fakes';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { CursorBroadcaster } from './CursorBroadcaster';
 import { FakeCursorSeats } from './CursorBroadcaster.fakes';
 

@@ -5,7 +5,7 @@ import {
   serializerCompiler,
   validatorCompiler
 } from 'fastify-type-provider-zod';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { UnauthorizedError } from '@/errors';
 import { errorSchema } from '@/schemas/error';
 import { fastifyErrorHandler } from './error-handler';
