@@ -21,6 +21,7 @@ import {
 } from 'fastify-type-provider-zod';
 import type { Logger } from 'pino';
 import type { GameModules } from './composition/game-modules';
+import { allowedOrigins } from './http/allowed-origins';
 import { fastifyErrorHandler } from './http/error-handler';
 import { type RateLimitDeps, registerRateLimit } from './http/rate-limit';
 import { installHttpObservability } from './http/request-observability';
@@ -30,11 +31,10 @@ import { pingRoute } from './http/routes/ping';
 import { roomRoutes } from './http/routes/room';
 import { wsRoutes } from './http/routes/ws';
 import { type SessionValidator, authPlugin } from './plugins/auth';
+import { originGuard } from './plugins/origin-guard';
 import type { IUserRepository } from './repositories/user/IUserRepository';
 import type { IGameEventSubscriber } from './services/IGameEventSubscriber';
 import type { AuthService } from './services/auth/AuthService';
-
-// import { csrfPlugin } from './plugins/csrf';
 
 export type App = FastifyInstance<
   RawServerDefault,
@@ -120,15 +120,13 @@ function registerDocs(app: App): void {
 }
 
 function registerPlugins(app: App, modules: AppModules): void {
-  app.register(fastifyCors, {
-    origin:
-      env.NODE_ENV === 'production'
-        ? ['https://caho.com.br']
-        : ['http://localhost:3000'],
-    credentials: true
-  });
+  const trustedOrigins = allowedOrigins(env.NODE_ENV);
+  app.register(fastifyCors, { origin: trustedOrigins, credentials: true });
   // Clients only send cursor positions upstream; cap frames well above those.
   app.register(fastifyWebsocket, { options: { maxPayload: 1024 } });
+  // After the websocket plugin: its onRequest hook marks upgrades, and only a
+  // marked upgrade gets its socket destroyed when the guard answers 403.
+  app.register(originGuard, { allowedOrigins: trustedOrigins });
   app.register(fastifySensible);
   registerRateLimit(app, modules.rateLimit ?? {});
   app.register(fastifyCookie, {
@@ -136,9 +134,6 @@ function registerPlugins(app: App, modules: AppModules): void {
     hook: 'onRequest',
     parseOptions: {}
   });
-  // app.register(csrfPlugin, {
-  //   enabled: env.NODE_ENV === 'production'
-  // });
   app.register(authPlugin, { sessions: modules.sessions });
 }
 
