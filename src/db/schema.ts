@@ -26,9 +26,13 @@ export const users = pgTable('users', {
   email: varchar('email', {
     length: 255
   }),
+  // Unique at the database: sign-up and profile edits check first, then write,
+  // so two racing requests could both claim one username.
   username: varchar('username', {
     length: 255
-  }).notNull(),
+  })
+    .notNull()
+    .unique(),
   password: varchar('password', {
     length: 255
   }).notNull(),

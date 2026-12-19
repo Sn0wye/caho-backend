@@ -49,6 +49,8 @@ type GoogleUser = {
   locale: string;
 };
 
+const USERNAME_TAKEN = 'Já existe um usuário com esse nome.';
+
 export class AuthService {
   db: typeof db;
 
@@ -95,23 +97,18 @@ export class AuthService {
     const userExists = await this.userRepository.findByUsername(username);
 
     if (userExists) {
-      throw new UnauthorizedError('Já existe um usuário com esse nome.');
+      throw new UnauthorizedError(USERNAME_TAKEN);
     }
 
-    const hashedPassword = await hash(password);
+    // null when a racing sign-up claimed the username after the check above.
+    const dbUser = await this.userRepository.createPasswordUser(
+      username,
+      await hash(password)
+    );
 
-    const dbUser = (
-      await db
-        .insert(users)
-        .values({
-          username,
-          password: hashedPassword,
-          avatarUrl: null,
-          email: null,
-          name: null
-        })
-        .returning()
-    )[0];
+    if (!dbUser) {
+      throw new UnauthorizedError(USERNAME_TAKEN);
+    }
 
     const user = {
       id: dbUser.id,
