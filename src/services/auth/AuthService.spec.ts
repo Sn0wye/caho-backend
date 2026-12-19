@@ -3,7 +3,10 @@ import type { UserSchema } from '@/schemas';
 import { hash } from '@/utils/password';
 import { describe, expect, it } from 'vitest';
 import { AuthService } from './AuthService';
-import { FakeUserRepository } from './AuthService.fakes';
+import {
+  FakeUserRepository,
+  UsernameClaimedMidSignUpRepository
+} from './AuthService.fakes';
 import { SessionService } from './SessionService';
 import { FakeSessionRepository } from './SessionService.fakes';
 
@@ -58,5 +61,30 @@ describe('AuthService.signIn', () => {
     const failure = await service.signIn('caveman', 'guess').catch(e => e);
     expect(failure).toBeInstanceOf(Error);
     expect(failure).not.toBeInstanceOf(UnauthorizedError);
+  });
+});
+
+describe('AuthService.signUp', () => {
+  function buildSignUpService(users: FakeUserRepository): AuthService {
+    return new AuthService(
+      users,
+      new SessionService(
+        new FakeSessionRepository({ ...makeUser(''), providerId: null, providerUserId: null }),
+        () => new Date('2026-06-23T00:00:00Z')
+      )
+    );
+  }
+
+  it('creates the User and issues a session', async () => {
+    const { cookie, user } = await buildSignUpService(new FakeUserRepository()).signUp('caveman', 'correct horse');
+    expect(user.username).toBe('caveman');
+    expect(cookie.value).not.toBe('');
+  });
+
+  // Regression: sign-up checked the username, then inserted, with no unique
+  // constraint behind it, so two racing sign-ups both got the same username.
+  it('rejects a username another sign-up claimed after the check', async () => {
+    const service = buildSignUpService(new UsernameClaimedMidSignUpRepository('caveman'));
+    await expect(service.signUp('caveman', 'correct horse')).rejects.toBeInstanceOf(UnauthorizedError);
   });
 });
