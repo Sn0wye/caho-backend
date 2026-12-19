@@ -18,7 +18,8 @@ export type RateLimitDeps = {
 const DEFAULT_RATE_LIMIT = { max: 300, timeWindow: '1 minute' };
 
 /**
- * Password sign-in/sign-up: 10 tries a minute per client IP.
+ * Anything that checks a password (sign-in, sign-up, joining a locked Room):
+ * 10 tries a minute per client IP.
  *
  * @example
  * app.post('/sign-in', { config: { rateLimit: credentialRateLimit } }, signIn);

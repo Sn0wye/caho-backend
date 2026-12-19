@@ -1,5 +1,6 @@
 import { db } from '@/db';
 import { users } from '@/db/schema';
+import { isUniqueViolation } from '@/db/unique-violation';
 import {
   type UpdateProfileRequest,
   profileConflictMessage
@@ -18,17 +19,47 @@ export class UserRepository implements IUserRepository {
     return user ? user : null;
   }
 
+  async createPasswordUser(
+    username: string,
+    passwordHash: string
+  ): Promise<UserSchema | null> {
+    try {
+      const [created] = await db
+        .insert(users)
+        .values({ username, password: passwordHash })
+        .returning();
+      return created;
+    } catch (error) {
+      if (isUniqueViolation(error)) return null;
+      throw error;
+    }
+  }
+
   // Moved from the update-profile controller, which queried the db directly.
   async updateProfile(
     userId: string,
     profile: UpdateProfileRequest
   ): Promise<Profile> {
-    const { username, email, avatarUrl } = profile;
+    const { username } = profile;
     const taken = await this.findProfileConflict(userId, profile);
     if (taken) {
       throw new BadRequestError(profileConflictMessage(taken, username));
     }
 
+    try {
+      return await this.saveProfile(userId, profile);
+    } catch (error) {
+      // Another User claimed the username between the check above and this
+      // write; the users_username_unique constraint caught it.
+      if (!isUniqueViolation(error)) throw error;
+      throw new BadRequestError(profileConflictMessage({ username }, username));
+    }
+  }
+
+  private async saveProfile(
+    userId: string,
+    { username, email, avatarUrl }: UpdateProfileRequest
+  ): Promise<Profile> {
     const [updated] = await db
       .update(users)
       .set({ email, avatarUrl, username })

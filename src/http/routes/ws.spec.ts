@@ -42,6 +42,19 @@ describe('WS /ws/room/:roomCode', () => {
     );
     socket.close();
   });
+
+  // Regression: any signed-in User could subscribe to any Room, password-locked
+  // ones included, and read every Black Card and Played Card the REST reads hide.
+  it('closes with 1008 and never subscribes a signed-in User outside the Room', async () => {
+    const STRANGER_ID = 'player-z';
+    harness = await buildTestApp({ room: makeRoom(), players: [makePlayer({ id: PLAYER_ID })] }, [STRANGER_ID]);
+    const stranger = await connect(`/room/${ROOM_CODE}`, STRANGER_ID);
+
+    const closeCode = await new Promise<number>(resolve => stranger.socket.once('close', resolve));
+
+    expect(closeCode).toBe(1008);
+    expect(harness.bus.subscriberCount(ROOM_CODE)).toBe(0);
+  });
 });
 
 // ADR-0006: the Room socket carries cursor positions in and fans them out.
@@ -75,18 +88,6 @@ describe('WS /ws/room/:roomCode cursors', () => {
       })
     );
     watcher.socket.close();
-  });
-
-  it('ignores cursors from a signed-in User outside the Room', async () => {
-    harness = await buildTestApp({ room: makeRoom(), players: [makePlayer({ id: PLAYER_ID })] }, [OTHER_ID]);
-    const stranger = await connect(`/room/${ROOM_CODE}`, OTHER_ID);
-    await vi.waitFor(() => expect(harness.bus.subscriberCount(ROOM_CODE)).toBe(1));
-
-    stranger.socket.send(JSON.stringify({ event: 'cursor.move', payload: { x: 0, y: 0 } }));
-    await new Promise(resolve => setTimeout(resolve, 50));
-
-    expect(harness.bus.published).toEqual([]);
-    stranger.socket.close();
   });
 });
 

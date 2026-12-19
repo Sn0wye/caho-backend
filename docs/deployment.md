@@ -35,8 +35,10 @@ client. `GOOGLE_REDIRECT_URL` must match the registered URI exactly, including
 The OAuth callback sets the session cookie on the API's response. Set
 `COOKIE_DOMAIN` to the parent domain shared with the frontend so the frontend's
 server receives that cookie. Without it, the cookie stays on the API host and
-OAuth sign-in returns to `/login`. Production CORS allows one frontend origin,
-set in `src/app.ts`; update it before deploying another frontend domain.
+OAuth sign-in returns to `/login`. Production trusts one frontend origin, set
+in `src/http/allowed-origins.ts`. CORS and the origin guard both read it: the
+guard answers 403 to commands and WebSocket upgrades whose `Origin` is any other
+site. Update it before deploying another frontend domain.
 
 ## Seq logs and traces
 
