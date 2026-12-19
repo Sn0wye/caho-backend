@@ -36,7 +36,9 @@ Two socket endpoints, two channels:
 **Auth.** Both sockets authenticate with the `auth_session` cookie (sent
 automatically by the browser on the upgrade request). The Player channel only
 opens for its owner (`/:userId` must equal your session's user id); anything
-else is closed with code `1008`. The Room channel requires a signed-in user.
+else is closed with code `1008`. The Room channel only opens for a signed-in
+Player seated in that Room; anyone else is closed with code `1008`. Join over
+REST first, then open the Room socket.
 
 ## The `RoomPlayer` view
 
