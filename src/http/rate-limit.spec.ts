@@ -1,4 +1,4 @@
-import { TEST_FRONTEND_PROXY_SECRET, type TestApp, buildTestApp } from '@/app.fakes';
+import { TEST_FRONTEND_PROXY_SECRET, type TestApp, buildTestApp, signedInAs } from '@/app.fakes';
 import { makeRoom } from '@/services/room/RoomService.fixtures';
 import { afterEach, describe, expect, it } from 'vitest';
 import { FORWARDED_CLIENT_IP_HEADER, FRONTEND_PROXY_SECRET_HEADER } from './client-ip';
@@ -65,6 +65,30 @@ describe('POST /auth/sign-in rate limit', () => {
     const reply = await signIn(viaFrontend('198.51.100.1', 'not-the-secret'));
 
     expect(reply.statusCode).toBe(429);
+  });
+});
+
+// Regression: joining only had the 300/min default, so a short Room password
+// fell to guessing from a single IP in minutes.
+describe('POST /rooms/join rate limit', () => {
+  const LOCKED_ROOM = makeRoom({ status: 'LOBBY', round: 0, judgeId: null, password: 'secret' });
+
+  function guessRoomPassword(password: string) {
+    return harness.app.inject({
+      method: 'POST',
+      url: '/rooms/join',
+      headers: { 'x-forwarded-for': PROXY_IP, ...signedInAs('guesser') },
+      payload: { roomCode: LOCKED_ROOM.code, password }
+    });
+  }
+
+  it('answers 429 after 10 password guesses from one IP', async () => {
+    harness = await buildTestApp({ room: LOCKED_ROOM }, ['guesser']);
+    for (let guess = 0; guess < 10; guess++) {
+      expect((await guessRoomPassword(`guess-${guess}`)).statusCode).toBe(400);
+    }
+
+    expect((await guessRoomPassword('secret')).statusCode).toBe(429);
   });
 });
 
