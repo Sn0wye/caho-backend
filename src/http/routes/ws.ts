@@ -66,6 +66,12 @@ export const wsRoutes = async (
     }
   };
 
+  // The Room channel carries every Black Card and Played Card, which the REST
+  // reads only show to members (RoomView). Without this check any signed-in
+  // User could watch any Room, password-locked ones included.
+  const isRoomMember = async (roomCode: string, userId: string) =>
+    (await roomOrchestrator.playerRoomCodes(userId)).includes(roomCode);
+
   app.get(
     '/room/:roomCode',
     {
@@ -90,8 +96,17 @@ export const wsRoutes = async (
         return;
       }
 
-      // The Room socket also carries this Player's cursor in (ADR-0006).
       const { roomCode } = req.params;
+      if (!(await isRoomMember(roomCode, userId))) {
+        req.log.warn(
+          { event: 'ws.auth_rejected', reason: 'not_member', roomCode },
+          'WebSocket rejected'
+        );
+        conn.socket.close(WS_POLICY_VIOLATION, 'forbidden');
+        return;
+      }
+
+      // The Room socket also carries this Player's cursor in (ADR-0006).
       const cursorInbox = new CursorInbox(cursors, req.log, roomCode, userId);
       sessions.open(
         new SocketSession(
