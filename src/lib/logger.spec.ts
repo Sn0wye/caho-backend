@@ -1,7 +1,7 @@
 import { TelemetryTestHarness } from '@/lib/telemetry.fakes';
 import { traceOperation } from '@/lib/tracing';
 import type { PinoSeqStreamConfig } from 'pino-seq';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { buildLogger } from './logger';
 import { FakeConsoleOutput, FakeSeqOutput } from './logger.fakes';
 

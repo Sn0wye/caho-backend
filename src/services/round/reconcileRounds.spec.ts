@@ -1,5 +1,5 @@
 import { makeRoom, makeRound } from '@/services/room/RoomService.fixtures';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { stalledRotationStep } from './reconcileRounds';
 
 describe('stalledRotationStep', () => {

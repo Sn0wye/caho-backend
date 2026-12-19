@@ -1,5 +1,5 @@
 import type { Player } from '@/schemas';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'bun:test';
 import {
   ROOM_CODE,
   buildService,

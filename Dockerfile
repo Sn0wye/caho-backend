@@ -1,30 +1,23 @@
-FROM node:24.15.0-alpine AS base
+FROM oven/bun:1.5.0-alpine AS base
 WORKDIR /app
-ENV PNPM_HOME=/pnpm
-ENV PATH=$PNPM_HOME:$PATH
-RUN corepack enable && corepack prepare pnpm@10.33.2 --activate \
-  && pnpm config set store-dir /pnpm/store
 
-FROM base AS dependencies
-COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+FROM base AS prod-deps
+COPY package.json bun.lock bunfig.toml ./
 # CI exports ordinary layers; cache mounts disappear with ephemeral runners.
-RUN pnpm fetch --frozen-lockfile
+# `bun ci` = frozen lockfile. Untrusted lifecycle scripts stay blocked (Bun's
+# default); none are needed.
+# --omit=peer: Bun installs peers by default, which dragged typescript,
+# bun-types and drizzle's unused mysql2 driver into the runtime (127 -> 94 MB).
+RUN bun ci --production --omit=peer
 
-FROM dependencies AS prod-deps
-COPY package.json ./
-# fetch populates the virtual store with dev packages too. Recreate only prod
-# links and package files instead of carrying orphaned build tools into runtime.
-RUN rm -rf node_modules && pnpm install --offline --frozen-lockfile --prod
-
-FROM dependencies AS builder
-COPY package.json ./
-RUN pnpm install --offline --frozen-lockfile
-COPY tsconfig.json tsup.config.ts ./
+FROM base AS builder
+# The bundle keeps every dependency external (build.ts), so building needs
+# only the source and tsconfig paths, not an install.
+COPY package.json tsconfig.json build.ts ./
 COPY src ./src
-RUN pnpm run build
+RUN bun run build
 
-FROM node:24.15.0-alpine AS runner
-WORKDIR /app
+FROM base AS runner
 ENV NODE_ENV=production
 EXPOSE 8080
 COPY --from=prod-deps /app/node_modules ./node_modules
@@ -32,8 +25,9 @@ COPY --from=builder /app/dist ./dist
 # Read at startup by dist/migrate.js in the runtime image.
 COPY migrations ./migrations
 COPY package.json ./
-USER node
+USER bun
 HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=3 \
   CMD wget -q -T 3 -O /dev/null http://127.0.0.1:8080/ping || exit 1
-# Failed migrations must stop startup; exec lets Node receive container signals.
-CMD ["sh", "-c", "node dist/migrate.js && exec node dist/server.js"]
+# Failed migrations must stop startup; exec lets Bun receive container signals.
+# --no-install: never fetch packages at runtime if node_modules goes missing.
+CMD ["sh", "-c", "bun --no-install dist/migrate.js && exec bun --no-install dist/server.js"]

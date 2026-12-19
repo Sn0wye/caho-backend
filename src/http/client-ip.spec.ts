@@ -1,5 +1,5 @@
 import type { FastifyRequest } from 'fastify';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { FORWARDED_CLIENT_IP_HEADER, FRONTEND_PROXY_SECRET_HEADER, clientIpResolver } from './client-ip';
 
 const SECRET = 'frontend-proxy-secret-0123456789abcdef';

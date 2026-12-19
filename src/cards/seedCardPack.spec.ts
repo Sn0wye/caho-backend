@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import type { CardPack } from './base-pack';
 import { type CardPackSeedStore, seedCardPack } from './seedCardPack';
 

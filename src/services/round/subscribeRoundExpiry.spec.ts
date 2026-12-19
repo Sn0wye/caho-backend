@@ -4,7 +4,7 @@ import { FakeRedisPubsub } from '@/lib/pub-sub.fakes';
 import { TelemetryTestHarness } from '@/lib/telemetry.fakes';
 import { SpanStatusCode } from '@opentelemetry/api';
 import type { Redis } from 'ioredis';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { subscribeRoundExpiry } from './subscribeRoundExpiry';
 import { FakeRoundExpiryDriver } from './subscribeRoundExpiry.fakes';
 

@@ -71,7 +71,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    command: ["node", "dist/migrate.js"]
+    command: ["bun", "--no-install", "dist/migrate.js"]
     restart: "no"
     env_file: ./.env.docker
     networks:
@@ -88,7 +88,7 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     # The caho-migrate dependency already completed database setup.
-    command: ["node", "dist/server.js"]
+    command: ["bun", "--no-install", "dist/server.js"]
     env_file: ./.env.docker
     environment:
       SEQ_URL: ${SEQ_URL:-}

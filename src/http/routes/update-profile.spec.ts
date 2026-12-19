@@ -1,6 +1,6 @@
 import { type TestApp, buildTestApp, signedInAs } from '@/app.fakes';
 import { makeRoom } from '@/services/room/RoomService.fixtures';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'bun:test';
 
 // POST /auth/profile through the app and the user store. issue #26.
 

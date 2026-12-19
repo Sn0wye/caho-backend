@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { buildLogger } from '@/lib/logger';
 import { FakeConsoleOutput } from '@/lib/logger.fakes';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { FailureLogWindow } from './failure-log-window';
 import { observeRedis } from './redis-events';
 

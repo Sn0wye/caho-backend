@@ -1,6 +1,6 @@
 import { buildLogger } from '@/lib/logger';
 import { FakeConsoleOutput } from '@/lib/logger.fakes';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import type { WebSocket } from 'ws';
 import { SocketSession, SocketSessions } from './socket-session';
 import {

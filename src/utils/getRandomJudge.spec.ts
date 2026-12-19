@@ -1,5 +1,5 @@
 import type { Player } from '@/schemas';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { getRandomJudge } from './getRandomJudge';
 
 function makePlayer(overrides: Partial<Player> = {}): Player {

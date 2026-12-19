@@ -1,5 +1,5 @@
 import type { Player, Round } from '@/schemas';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { assertPlayableCards } from './assertPlayableCards';
 
 const round: Round = {

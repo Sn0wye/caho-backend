@@ -1,6 +1,6 @@
 import { hashToken } from '@/auth/session-token';
 import type { SessionUser } from '@/auth/session-types';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'bun:test';
 import { FakeSessionRepository } from './SessionService.fakes';
 import { SessionService } from './SessionService';
 

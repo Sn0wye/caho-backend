@@ -1,6 +1,6 @@
 import type { AdmitPlayer } from '@/repositories/room-players';
 import type { Player, Round } from '@/schemas';
-import { expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'bun:test';
 import type { IGameStore } from './IGameStore';
 import {
   type GameStoreHarness,
@@ -120,7 +120,7 @@ function describeLockedJoin(harness: GameStoreHarness): void {
 
   it('returns undefined and inserts nothing for a missing Room', async () => {
     const store = await harness.open();
-    const admit = vi.fn<Parameters<AdmitPlayer>, Player>();
+    const admit = vi.fn<AdmitPlayer>();
 
     const room = await store.players.addPlayerToLockedRoom({
       roomCode: 'NOPE00',

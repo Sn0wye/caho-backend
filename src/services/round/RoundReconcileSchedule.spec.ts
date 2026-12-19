@@ -1,6 +1,6 @@
 import { buildLogger } from '@/lib/logger';
 import { FakeConsoleOutput } from '@/lib/logger.fakes';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { RoundReconcileSchedule } from './RoundReconcileSchedule';
 import { FakeRoundReconcileDriver } from './RoundReconcileSchedule.fakes';
 

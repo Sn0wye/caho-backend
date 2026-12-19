@@ -11,7 +11,7 @@ import {
   makeRoomPlayer,
   makeRound
 } from '@/services/room/RoomService.fixtures';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import {
   JUDGE_ID,
   ROUND_ID,
@@ -144,7 +144,7 @@ describe('the play deadline', () => {
     expect(await phaseOf(table)).toBe('ABORTED');
     expect(next?.judgeId).not.toBe(JUDGE_ID);
     expect(table.timers.armed.get(playKey(next?.id ?? ''))).toBe(60);
-    expect(table.publisher.published.map(({ event }) => event)).toEqual([
+    expect<unknown>(table.publisher.published.map(({ event }) => event)).toEqual([
       { event: 'room.round-end', payload: { roundNumber: 1, winner: null, winnerId: null, newScore: null, reason: 'aborted' } },
       { event: 'room.round-start', payload: { roundNumber: 2, judgeId: next?.judgeId, blackCard: makeBlackCard({ id: 'black-2' }) } }
     ]);
@@ -275,7 +275,7 @@ describe('the Judge pick', () => {
     await table.rounds.judgePick(ROOM_CODE, JUDGE_ID, 'player-b');
 
     const next = await table.store.rounds.find(ROOM_CODE, 2);
-    expect(table.publisher.published.map(({ event }) => event)).toEqual([
+    expect<unknown>(table.publisher.published.map(({ event }) => event)).toEqual([
       {
         event: 'room.round-end',
         payload: { roundNumber: 1, winner: answers.find(answer => answer.player.id === 'player-b'), winnerId: 'player-b', newScore: 1, reason: 'picked' }
@@ -294,7 +294,7 @@ describe('the Judge pick', () => {
     const room = await table.service.getRoom(ROOM_CODE);
     const players = await table.store.players.getRoomPlayersByCode(ROOM_CODE);
     expect(room).toEqual(expect.objectContaining({ round: 2, prevJudgeId: JUDGE_ID }));
-    expect(players.filter(player => player.isJudge).map(player => player.id)).toEqual([room.judgeId]);
+    expect<Array<string | null>>(players.filter(player => player.isJudge).map(player => player.id)).toEqual([room.judgeId]);
     expect(players.every(player => !player.isReady)).toBe(true);
   });
 

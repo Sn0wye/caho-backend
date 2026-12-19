@@ -40,3 +40,5 @@ package-lock.json
 
 sqlite.db
 dist
+# raw benchmark output (bench/runtime.sh); summaries live in docs/benchmarks
+bench/results/

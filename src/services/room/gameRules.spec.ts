@@ -1,5 +1,5 @@
 import type { Player, Room } from '@/schemas';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { assertCanRotate, assertRoomCanStart } from './gameRules';
 
 const room = { code: 'ABC123', hostId: 'host', status: 'LOBBY' } as Room;

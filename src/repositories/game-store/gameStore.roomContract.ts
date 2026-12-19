@@ -1,6 +1,6 @@
 import { BlackCardDeck } from '@/services/room/BlackCardDeck';
 import { WhiteCardDealer } from '@/services/room/WhiteCardDealer';
-import { expect, it } from 'vitest';
+import { expect, it } from 'bun:test';
 import {
   type GameStoreHarness,
   ROOM_CODE,

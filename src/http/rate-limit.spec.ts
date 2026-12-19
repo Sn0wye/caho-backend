@@ -1,6 +1,6 @@
 import { TEST_FRONTEND_PROXY_SECRET, type TestApp, buildTestApp, signedInAs } from '@/app.fakes';
 import { makeRoom } from '@/services/room/RoomService.fixtures';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'bun:test';
 import { FORWARDED_CLIENT_IP_HEADER, FRONTEND_PROXY_SECRET_HEADER } from './client-ip';
 
 // Rate limits and credential bounds through the real app, counted in memory.

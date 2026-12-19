@@ -1,6 +1,6 @@
 import { type TestApp, buildTestApp, signedInAs } from '@/app.fakes';
 import { ROOM_CODE, makePlayer, makeRoom } from '@/services/room/RoomService.fixtures';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'bun:test';
 import { WebSocket } from 'ws';
 import { isTrustedOrigin } from './origin-guard';
 

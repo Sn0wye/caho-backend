@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { graceKey, judgeKey, parseDeadlineKey, playKey } from './deadlineKeys';
 
 describe('CAHO deadline namespace', () => {
