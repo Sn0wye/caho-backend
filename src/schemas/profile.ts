@@ -9,4 +9,3 @@ export const profileSchema = z.object({
 });
 
 export type Profile = z.infer<typeof profileSchema>;
-export type User = z.infer<typeof profileSchema>;

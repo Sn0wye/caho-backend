@@ -13,5 +13,4 @@ export type ISessionRepository = {
   ): Promise<{ session: StoredSession; user: SessionUser } | null>;
   updateExpiry(sessionId: string, expiresAt: Date): Promise<void>;
   delete(sessionId: string): Promise<void>;
-  deleteByUser(userId: string): Promise<void>;
 };

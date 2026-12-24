@@ -92,24 +92,6 @@ export class RoomView {
     return hand.filter((card): card is WhiteCard => card !== undefined);
   }
 
-  // Read from the current Round, like the snapshot, so the two never disagree.
-  // The Room's currentBlackCardId moves to the next card before that Round opens.
-  public async blackCard(
-    roomCode: string,
-    viewerId: string
-  ): Promise<BlackCard | null> {
-    const { round } = await this.memberGame(roomCode, viewerId);
-    return await this.blackCardOf(round);
-  }
-
-  public async playedCards(
-    roomCode: string,
-    viewerId: string
-  ): Promise<RoundPlayedCard[]> {
-    const { round } = await this.memberGame(roomCode, viewerId);
-    return await this.revealedPlays(round);
-  }
-
   // Everything a (re)connecting client needs to render the current Round. The
   // Judge is the Room's judgeId, like every other Judge read (ADR-0005).
   public async round(
@@ -141,6 +123,8 @@ export class RoomView {
     );
   }
 
+  // Read from the Round, not the Room: currentBlackCardId moves to the next card
+  // before that Round opens.
   private async blackCardOf(round: Round | null): Promise<BlackCard | null> {
     if (!round) {
       return null;

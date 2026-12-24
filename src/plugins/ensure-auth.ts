@@ -4,7 +4,7 @@ import fastifyPlugin from 'fastify-plugin';
 
 export const ensureAuth = fastifyPlugin(
   async (app: FastifyInstance) => {
-    app.addHook('preHandler', async (req, res) => {
+    app.addHook('preHandler', async req => {
       const user = req.getUser();
       const session = req.getSession();
 

@@ -39,19 +39,13 @@ async function insertAnswer(
 export class RoundPlayedCardsRepository implements IRoundPlayedCardsRepository {
   private readonly db = db;
 
-  // One transaction for the answer and its cards: a failed card insert used to
-  // leave the answer row behind, so the Player's corrected retry hit the
-  // one-answer-per-Round index and was locked out. Found by the game-store
-  // contract (issue #24).
-  public async create(
-    data: CreateRoundPlayedCardDTO
-  ): Promise<CreatedPlayedCards> {
-    return await this.db.transaction(tx => insertAnswer(tx, data));
-  }
-
   // SELECT ... FOR UPDATE on the Round: claimAdvance's UPDATE waits for this
   // transaction, so a play either lands before PLAYING -> JUDGING or sees the
   // new phase and is refused, never recorded into a Round already judging.
+  // The answer and its cards share that transaction: a failed card insert used
+  // to leave the answer row behind, so the Player's corrected retry hit the
+  // one-answer-per-Round index and was locked out. Found by the game-store
+  // contract (issue #24).
   public async createInLockedRound(
     data: CreateRoundPlayedCardDTO,
     assertRoundOpen: (lockedRound: Round) => void

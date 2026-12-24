@@ -69,6 +69,4 @@ export type Room = z.infer<typeof roomSchema>;
 
 export type SanitizedRoom = z.infer<typeof sanitizedRoomSchema>;
 
-export type RoomStatus = Room['status'];
-
 export type RoomListing = z.infer<typeof roomListingSchema>;

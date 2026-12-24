@@ -1,6 +1,4 @@
 import { drawnBlackCard, whiteCard } from './card';
-import { playerSchema } from './player';
-import { roomSchema } from './room';
 import { publicUserSchema } from './user';
 import { z } from 'zod';
 
@@ -39,13 +37,6 @@ export const roundPlayedCardsSchema = z.object({
   updatedAt: z.coerce.date()
 });
 
-export const roundWithRelations = roundSchema.extend({
-  room: roomSchema,
-  judge: playerSchema,
-  roundWinner: roundPlayedCardsSchema.nullable(),
-  roundPlayedCards: z.array(roundPlayedCardsSchema)
-});
-
 // REST view of the current Round for a (re)connecting client, since the WS
 // stream only carries live deltas. Played Cards stay empty until the Round
 // reaches judging; RoomView owns that rule. issue #26.
@@ -62,5 +53,4 @@ export const roundSnapshotSchema = z.object({
 export type RoundSnapshot = z.infer<typeof roundSnapshotSchema>;
 export type Round = z.infer<typeof roundSchema>;
 export type RoundStatus = z.infer<typeof roundStatusSchema>;
-export type RoundWithRelations = z.infer<typeof roundWithRelations>;
 export type RoundPlayedCard = z.infer<typeof roundPlayedCardsSchema>;

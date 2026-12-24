@@ -70,8 +70,4 @@ export class SessionRepository implements ISessionRepository {
   async delete(sessionId: string): Promise<void> {
     await this.db.delete(userSessions).where(eq(userSessions.id, sessionId));
   }
-
-  async deleteByUser(userId: string): Promise<void> {
-    await this.db.delete(userSessions).where(eq(userSessions.userId, userId));
-  }
 }

@@ -4,8 +4,7 @@ import {
   ForbiddenError,
   InternalServerError,
   NotFoundError,
-  UnauthorizedError,
-  UnprocessableEntityError
+  UnauthorizedError
 } from '@/errors';
 import { recordRequestFailure } from '@/http/request-observability';
 import type { FastifyInstance } from 'fastify';
@@ -60,7 +59,6 @@ function statusCodeOf(error: Error): number {
   if (error instanceof UnauthorizedError) return 401;
   if (error instanceof ForbiddenError) return 403;
   if (error instanceof NotFoundError) return 404;
-  if (error instanceof UnprocessableEntityError) return 422;
   if (error instanceof InternalServerError) return 500;
   // Fastify's own and @fastify/sensible's errors carry their statusCode.
   const statusCode = (error as { statusCode?: number }).statusCode;

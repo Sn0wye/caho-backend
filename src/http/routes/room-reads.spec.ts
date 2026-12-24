@@ -124,35 +124,22 @@ describe('GET /rooms/:roomCode/white-cards', () => {
   });
 });
 
-describe('GET /rooms/:roomCode/round-played-cards', () => {
-  it('shows nobody the Played Cards during PLAYING, the Judge included', async () => {
+describe('GET /rooms/:roomCode/round', () => {
+  it('hides Played Cards from everyone until judging, the Judge included', async () => {
     await openGame('PLAYING');
 
     for (const viewer of [CALLER_ID, JUDGE_ID]) {
-      const response = await get(`/${ROOM_CODE}/round-played-cards`, viewer);
-      expect(response.statusCode).toBe(200);
-      expect(response.json()).toEqual([]);
+      const response = await get(`/${ROOM_CODE}/round`, viewer);
+      expect(response.json()).toMatchObject({ roundNumber: 1, status: 'PLAYING', judgeId: JUDGE_ID, roundPlayedCards: [] });
     }
   });
-});
 
-describe('GET /rooms/:roomCode/round', () => {
-  it('hides Played Cards in the snapshot until judging', async () => {
-    await openGame('PLAYING');
-
-    const response = await get(`/${ROOM_CODE}/round`);
-
-    expect(response.json()).toMatchObject({ roundNumber: 1, status: 'PLAYING', judgeId: JUDGE_ID, roundPlayedCards: [] });
-  });
-
-  it('shows the same Black Card as GET /black-card', async () => {
+  it('shows the Black Card', async () => {
     await openGame();
 
     const snapshot = (await get(`/${ROOM_CODE}/round`)).json();
-    const blackCard = (await get(`/${ROOM_CODE}/black-card`)).json();
 
-    expect(blackCard).toEqual({ id: 'black-1', text: 'black prompt', pick: 1, packId: 'fake-pack' });
-    expect(snapshot.blackCard).toEqual(blackCard);
+    expect(snapshot.blackCard).toEqual({ id: 'black-1', text: 'black prompt', pick: 1, packId: 'fake-pack' });
   });
 
   it('refuses a non-member', async () => {
@@ -168,7 +155,6 @@ describe('GET /rooms/:roomCode/round', () => {
     }));
 
     expect((await get(`/${ROOM_CODE}/round`)).json()).toBeNull();
-    expect((await get(`/${ROOM_CODE}/black-card`)).json()).toBeNull();
   });
 
   it.each(['JUDGING', 'COMPLETE'] as const)('reveals Played Cards in the snapshot during %s', async status => {

@@ -107,13 +107,6 @@ export class InMemoryRoomPlayersRepository implements IRoomPlayersRepository {
     if (row) Object.assign(row, structuredClone(toColumns(payload)));
   }
 
-  async updatePlayers(roomCode: string, players: Player[]): Promise<Player[]> {
-    for (const player of players) {
-      await this.updatePlayerInRoom(roomCode, player.id, player);
-    }
-    return players;
-  }
-
   async setPlayersAsUnready(roomCode: string): Promise<void> {
     for (const row of this.tables.players) {
       if (row.roomCode === roomCode) row.isReady = false;
