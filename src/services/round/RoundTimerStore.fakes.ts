@@ -26,9 +26,14 @@ export class FakeRoundTimerStore implements IRoundTimerStore {
    * @example
    * await timers.expire(playKey(roundId), key => rounds.onExpired(key));
    */
-  async expire(key: string, onExpired: (key: string) => Promise<void>): Promise<void> {
+  async expire(
+    key: string,
+    onExpired: (key: string) => Promise<void>
+  ): Promise<void> {
     if (!this.armed.delete(key)) {
-      throw new Error(`Cannot expire "${key}": not armed (armed: ${[...this.armed.keys()].join(', ') || 'none'})`);
+      throw new Error(
+        `Cannot expire "${key}": not armed (armed: ${[...this.armed.keys()].join(', ') || 'none'})`
+      );
     }
     await onExpired(key);
   }

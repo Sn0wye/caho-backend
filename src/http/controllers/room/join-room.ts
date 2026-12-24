@@ -4,10 +4,7 @@ import { joinRoomRequest, joinRoomResponse } from '@/contracts';
 import { credentialRateLimit } from '@/http/rate-limit';
 import { ensureAuth } from '@/plugins/ensure-auth';
 
-export const joinRoomController = async (
-  app: App,
-  { rooms }: GameModules
-) => {
+export const joinRoomController = async (app: App, { rooms }: GameModules) => {
   app.register(ensureAuth).post(
     '/join',
     {

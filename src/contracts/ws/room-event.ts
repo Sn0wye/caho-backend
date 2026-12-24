@@ -102,5 +102,7 @@ export type RoomEvent = z.infer<typeof roomEvent>;
  * if (isCursorEvent(event)) return deliverQuietly(event);
  */
 export function isCursorEvent(event: { event: string }): boolean {
-  return event.event === 'room.cursor-move' || event.event === 'room.cursor-leave';
+  return (
+    event.event === 'room.cursor-move' || event.event === 'room.cursor-leave'
+  );
 }

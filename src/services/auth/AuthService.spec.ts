@@ -71,7 +71,11 @@ describe('AuthService.signUp', () => {
     return new AuthService(
       users,
       new SessionService(
-        new FakeSessionRepository({ ...makeUser(''), providerId: null, providerUserId: null }),
+        new FakeSessionRepository({
+          ...makeUser(''),
+          providerId: null,
+          providerUserId: null
+        }),
         () => new Date('2026-06-23T00:00:00Z')
       )
     );
@@ -79,16 +83,25 @@ describe('AuthService.signUp', () => {
 
   it('creates the User with an argon2 hash and issues a session', async () => {
     const users = new FakeUserRepository();
-    const { cookie, user } = await buildSignUpService(users).signUp('caveman', 'correct horse');
+    const { cookie, user } = await buildSignUpService(users).signUp(
+      'caveman',
+      'correct horse'
+    );
     expect(user.username).toBe('caveman');
-    expect((await users.findByUsername('caveman'))?.password).toStartWith('$argon2');
+    expect((await users.findByUsername('caveman'))?.password).toStartWith(
+      '$argon2'
+    );
     expect(cookie.value).not.toBe('');
   });
 
   // Regression: sign-up checked the username, then inserted, with no unique
   // constraint behind it, so two racing sign-ups both got the same username.
   it('rejects a username another sign-up claimed after the check', async () => {
-    const service = buildSignUpService(new UsernameClaimedMidSignUpRepository('caveman'));
-    await expect(service.signUp('caveman', 'correct horse')).rejects.toBeInstanceOf(UnauthorizedError);
+    const service = buildSignUpService(
+      new UsernameClaimedMidSignUpRepository('caveman')
+    );
+    await expect(
+      service.signUp('caveman', 'correct horse')
+    ).rejects.toBeInstanceOf(UnauthorizedError);
   });
 });

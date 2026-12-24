@@ -1,9 +1,6 @@
 import { assessSession, freshExpiry } from '@/auth/session-lifetime';
 import { hashToken } from '@/auth/session-token';
-import type {
-  Session,
-  SessionValidationResult
-} from '@/auth/session-types';
+import type { Session, SessionValidationResult } from '@/auth/session-types';
 import type { ISessionRepository } from '@/repositories/session/ISessionRepository';
 
 // Token-based session management, replacing lucia. The cookie holds the raw

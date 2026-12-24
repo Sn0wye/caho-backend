@@ -11,5 +11,8 @@ export type IUserRepository = {
   ): Promise<UserSchema | null>;
   // Save a User's profile. Throws BadRequestError when another User already
   // holds the username or email.
-  updateProfile(userId: string, profile: UpdateProfileRequest): Promise<Profile>;
+  updateProfile(
+    userId: string,
+    profile: UpdateProfileRequest
+  ): Promise<Profile>;
 };

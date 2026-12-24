@@ -15,11 +15,14 @@ async function timeEach(label, operation) {
 }
 
 const digest = await hash('correct horse battery staple', { secret });
-const runtime = typeof Bun === 'undefined' ? `node ${process.version}` : `bun ${Bun.version}`;
+const runtime =
+  typeof Bun === 'undefined' ? `node ${process.version}` : `bun ${Bun.version}`;
 console.log(
   JSON.stringify({
     runtime,
     ...(await timeEach('hash_ms', i => hash(`password-${i}`, { secret }))),
-    ...(await timeEach('verify_ms', () => verify(digest, 'correct horse battery staple', { secret })))
+    ...(await timeEach('verify_ms', () =>
+      verify(digest, 'correct horse battery staple', { secret })
+    ))
   })
 );

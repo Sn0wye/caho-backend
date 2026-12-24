@@ -104,7 +104,11 @@ export function describeRoomsAndPlayers(harness: GameStoreHarness): void {
       {
         room: makeRoom(),
         players: [
-          makePlayer({ id: 'player-a', username: 'Ana', avatarUrl: 'https://a.test/ana.png' }),
+          makePlayer({
+            id: 'player-a',
+            username: 'Ana',
+            avatarUrl: 'https://a.test/ana.png'
+          }),
           makePlayer({ id: 'player-b' })
         ],
         rounds: [makeRound()],

@@ -7,9 +7,7 @@ import type { InMemoryGameTables, PlayedCardsRow } from './InMemoryGameTables';
 // keys as Postgres (one answer per Round and Player, real Round/User/White
 // Cards) and, like its transaction, store nothing when they fail. Reads join
 // the Player's public profile and the cards in submitted order.
-export class InMemoryRoundPlayedCardsRepository
-  implements IRoundPlayedCardsRepository
-{
+export class InMemoryRoundPlayedCardsRepository implements IRoundPlayedCardsRepository {
   private nextId = 1;
 
   constructor(private readonly tables: InMemoryGameTables) {}

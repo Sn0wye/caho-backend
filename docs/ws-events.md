@@ -19,10 +19,10 @@ A message is always `{ event: string, payload: ... }`, JSON over the socket.
 
 Two socket endpoints, two channels:
 
-| Connect to | Channel carries | Purpose |
-|---|---|---|
-| `GET /room/:roomCode` | `room.*` events | Everything broadcast to the whole Room; also reads `cursor.*` in |
-| `GET /:userId` | `player.*` events | Private, per-user (your Hand); also drives presence |
+| Connect to            | Channel carries   | Purpose                                                          |
+| --------------------- | ----------------- | ---------------------------------------------------------------- |
+| `GET /room/:roomCode` | `room.*` events   | Everything broadcast to the whole Room; also reads `cursor.*` in |
+| `GET /:userId`        | `player.*` events | Private, per-user (your Hand); also drives presence              |
 
 - **Room channel** name = the 6-char Room **Code**. All subscribers get every
   `room.*` event.
@@ -52,7 +52,7 @@ type RoomPlayer = {
   avatarUrl: string | null;
   isHost: boolean;
   isReady: boolean;
-  isActive: boolean;   // false = Inactive Player (connection dropped)
+  isActive: boolean; // false = Inactive Player (connection dropped)
   score: number;
 };
 ```
@@ -71,52 +71,70 @@ const isJudge = (player: RoomPlayer) => player.id === currentJudgeId;
 
 ## Event reference (room channel)
 
-| event | payload |
-|---|---|
-| `room.started` | `{ room: SanitizedRoom, players: RoomPlayer[] }` |
-| `room.player-joined` | `RoomPlayer` |
-| `room.player-left` | `{ id: string }` |
-| `room.player-update` | `RoomPlayer` |
-| `room.round-start` | `{ roundNumber: number, judgeId: string, blackCard: BlackCard }` |
-| `room.time-to-judge` | `{ roundNumber: number, roundPlayedCards: RoundPlayedCard[] }` |
-| `room.round-end` | `{ roundNumber, winner: RoundPlayedCard \| null, winnerId: string \| null, newScore: number \| null, reason: 'picked' \| 'aborted' }` |
-| `room.game-end` | `Ranking` |
-| `room.cursor-move` | `{ playerId: string, x: number, y: number }` — table space, see below |
-| `room.cursor-leave` | `{ playerId: string }` |
+| event                | payload                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `room.started`       | `{ room: SanitizedRoom, players: RoomPlayer[] }`                                                                                      |
+| `room.player-joined` | `RoomPlayer`                                                                                                                          |
+| `room.player-left`   | `{ id: string }`                                                                                                                      |
+| `room.player-update` | `RoomPlayer`                                                                                                                          |
+| `room.round-start`   | `{ roundNumber: number, judgeId: string, blackCard: BlackCard }`                                                                      |
+| `room.time-to-judge` | `{ roundNumber: number, roundPlayedCards: RoundPlayedCard[] }`                                                                        |
+| `room.round-end`     | `{ roundNumber, winner: RoundPlayedCard \| null, winnerId: string \| null, newScore: number \| null, reason: 'picked' \| 'aborted' }` |
+| `room.game-end`      | `Ranking`                                                                                                                             |
+| `room.cursor-move`   | `{ playerId: string, x: number, y: number }` — table space, see below                                                                 |
+| `room.cursor-leave`  | `{ playerId: string }`                                                                                                                |
 
 ### Event reference (player channel)
 
-| event | payload |
-|---|---|
+| event                | payload                                  |
+| -------------------- | ---------------------------------------- |
 | `player.cards-drawn` | `WhiteCard[]` — your refilled/dealt Hand |
 
 ### Supporting shapes
 
 ```ts
-type SanitizedRoom = {           // Room with `password` reduced to `hasPassword`
-  id: string; code: string;
-  maxPlayers: number; maxPoints: number;
+type SanitizedRoom = {
+  // Room with `password` reduced to `hasPassword`
+  id: string;
+  code: string;
+  maxPlayers: number;
+  maxPoints: number;
   status: 'LOBBY' | 'IN_PROGRESS' | 'FINISHED';
   hostId: string;
   hasPassword: boolean;
-  prevJudgeId: string | null; judgeId: string | null;
+  prevJudgeId: string | null;
+  judgeId: string | null;
   round: number;
-  pickedWhiteCards: string[]; pickedBlackCards: string[];
+  pickedWhiteCards: string[];
+  pickedBlackCards: string[];
   currentBlackCardId: string | null;
-  createdAt: string; updatedAt: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 type BlackCard = { text: string; pick: number; packId: string };
 type WhiteCard = { id: string; text: string; packId: string };
 
-type RoundPlayedCard = {         // one Player's answer for a Round
-  id: string; roundId: string;
-  player: { id: string; username: string; avatarUrl: string | null /* public User only */ };
-  whiteCards: WhiteCard[];       // in the order played (matters for pick 2/3)
-  createdAt: string; updatedAt: string;
+type RoundPlayedCard = {
+  // one Player's answer for a Round
+  id: string;
+  roundId: string;
+  player: {
+    id: string;
+    username: string;
+    avatarUrl: string | null; /* public User only */
+  };
+  whiteCards: WhiteCard[]; // in the order played (matters for pick 2/3)
+  createdAt: string;
+  updatedAt: string;
 };
 
-type Ranking = Array<{ id: string; username: string; avatarUrl: string | null; score: number }>;
+type Ranking = Array<{
+  id: string;
+  username: string;
+  avatarUrl: string | null;
+  score: number;
+}>;
 ```
 
 ## How to apply each event
@@ -129,7 +147,7 @@ type Ranking = Array<{ id: string; username: string; avatarUrl: string | null; s
   Host reassignment — all as a fresh `RoomPlayer`.
 - **`room.player-left`** — delete `store.players[payload.id]`.
 - **`room.round-start`** — set `currentJudgeId = payload.judgeId`, `currentRound =
-  payload.roundNumber`, show `payload.blackCard`, clear last Round's plays, and
+payload.roundNumber`, show `payload.blackCard`, clear last Round's plays, and
   reset every player's local `isReady` to false.
 - **`room.time-to-judge`** — enter the judging phase; render `roundPlayedCards`
   for the Judge to pick among.
@@ -169,7 +187,7 @@ Events are live deltas only. On (re)connect, load:
 - `GET /rooms/:code` (Room), `GET /rooms/:code/players`, `GET /rooms/:code/white-cards` (your Hand)
 - `GET /rooms/:code/round` — current Round snapshot, `null` before start:
   `{ roundNumber, status: 'PLAYING'|'JUDGING'|'COMPLETE'|'ABORTED', judgeId,
-  playDeadline, judgeDeadline, blackCard, roundPlayedCards }`. `roundPlayedCards`
+playDeadline, judgeDeadline, blackCard, roundPlayedCards }`. `roundPlayedCards`
   is `[]` while `PLAYING` and filled once judging opens.
 
 ## Core game loop (message sequence)

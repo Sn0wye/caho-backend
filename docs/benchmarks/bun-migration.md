@@ -6,17 +6,17 @@ images (the same architecture CI publishes). Baseline: commit `11abaaf`
 
 ## Toolchain
 
-| Step | Node / pnpm | Bun 1.5 | Change |
-| --- | --- | --- | --- |
-| Install, empty cache | 3.55 s (`pnpm install`) | 2.58 s (`bun ci`) | 1.4× faster |
-| Install, warm cache, no `node_modules` | 1.62 s | 0.30 s | 5.4× faster |
-| Unit specs (357 tests, 45 files) | 2.04 s (`vitest run`) | 0.85 s (`bun test --parallel`) | 2.4× faster |
-| Type check (242 files) | 1.57 s (`tsc --noEmit`) | 0.10 s (`bun check`) | ~15× faster |
-| Production build | 0.33 s (tsup) | 0.03 s (`Bun.build`) | ~10× faster |
-| Docker build, no cache | ~9.0 s | ~4.5 s | 2× faster |
-| Docker rebuild after a `src/` edit | ~1.2 s | ~1.2 s | same |
-| Image size | 248 MB | 210 MB | −15% |
-| Runtime `node_modules` | 121 MB | 94 MB | −22% |
+| Step                                   | Node / pnpm             | Bun 1.5                        | Change      |
+| -------------------------------------- | ----------------------- | ------------------------------ | ----------- |
+| Install, empty cache                   | 3.55 s (`pnpm install`) | 2.58 s (`bun ci`)              | 1.4× faster |
+| Install, warm cache, no `node_modules` | 1.62 s                  | 0.30 s                         | 5.4× faster |
+| Unit specs (357 tests, 45 files)       | 2.04 s (`vitest run`)   | 0.85 s (`bun test --parallel`) | 2.4× faster |
+| Type check (242 files)                 | 1.57 s (`tsc --noEmit`) | 0.10 s (`bun check`)           | ~15× faster |
+| Production build                       | 0.33 s (tsup)           | 0.03 s (`Bun.build`)           | ~10× faster |
+| Docker build, no cache                 | ~9.0 s                  | ~4.5 s                         | 2× faster   |
+| Docker rebuild after a `src/` edit     | ~1.2 s                  | ~1.2 s                         | same        |
+| Image size                             | 248 MB                  | 210 MB                         | −15%        |
+| Runtime `node_modules`                 | 121 MB                  | 94 MB                          | −22%        |
 
 Medians of three runs, except the cold install (one run).
 
@@ -30,20 +30,20 @@ runs. `/ping` is Fastify + Zod + rate limit; `/readyz` adds a Postgres
 `SELECT 1` and a Redis `PING`. Each figure is the median of 5 interleaved
 rounds. No request failed in any round.
 
-| Metric | Node 24.15 | Bun 1.5.0 | Change |
-| --- | --- | --- | --- |
-| Container start → first `/ping` 200 | 657 ms | 440 ms | −33% |
-| Idle memory | 51.1 MiB | 56.3 MiB | +10% |
-| `/ping` throughput | 15,312 req/s | 30,550 req/s | 2.0× |
-| `/ping` p50 / p99 | 3.75 / 10.34 ms | 1.81 / 5.45 ms | −52% / −47% |
-| `/ping` CPU used | 111% | 76% | |
-| `/ping` req/s per busy core | 13,794 | 39,675 | 2.9× |
-| `/ping` peak memory | 76.5 MiB | 96.3 MiB | +26% |
-| `/readyz` throughput | 9,877 req/s | 21,260 req/s | 2.2× |
-| `/readyz` p50 / p99 | 6.09 / 12.96 ms | 2.58 / 8.88 ms | −58% / −31% |
-| `/readyz` CPU used | 123% | 101% | |
-| `/readyz` req/s per busy core | 7,839 | 20,843 | 2.7× |
-| `/readyz` peak memory | 76.9 MiB | 116.7 MiB | +52% |
+| Metric                              | Node 24.15      | Bun 1.5.0      | Change      |
+| ----------------------------------- | --------------- | -------------- | ----------- |
+| Container start → first `/ping` 200 | 657 ms          | 440 ms         | −33%        |
+| Idle memory                         | 51.1 MiB        | 56.3 MiB       | +10%        |
+| `/ping` throughput                  | 15,312 req/s    | 30,550 req/s   | 2.0×        |
+| `/ping` p50 / p99                   | 3.75 / 10.34 ms | 1.81 / 5.45 ms | −52% / −47% |
+| `/ping` CPU used                    | 111%            | 76%            |             |
+| `/ping` req/s per busy core         | 13,794          | 39,675         | 2.9×        |
+| `/ping` peak memory                 | 76.5 MiB        | 96.3 MiB       | +26%        |
+| `/readyz` throughput                | 9,877 req/s     | 21,260 req/s   | 2.2×        |
+| `/readyz` p50 / p99                 | 6.09 / 12.96 ms | 2.58 / 8.88 ms | −58% / −31% |
+| `/readyz` CPU used                  | 123%            | 101%           |             |
+| `/readyz` req/s per busy core       | 7,839           | 20,843         | 2.7×        |
+| `/readyz` peak memory               | 76.9 MiB        | 116.7 MiB      | +52%        |
 
 Argon2id hashing (`bench/argon2.bench.mjs`, same `@node-rs/argon2` call and
 pepper as `src/utils/password.ts`) costs the same on both runtimes: about 13 ms

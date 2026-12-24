@@ -43,7 +43,9 @@ export class FakeUserRepository implements IUserRepository {
           (profile.email !== null && user.email === profile.email))
     );
     if (taken) {
-      throw new BadRequestError(profileConflictMessage(taken, profile.username));
+      throw new BadRequestError(
+        profileConflictMessage(taken, profile.username)
+      );
     }
     const user = this.users.find(candidate => candidate.id === userId);
     if (!user) {

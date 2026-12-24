@@ -19,7 +19,9 @@ export interface ICardRepository {
     count: number;
     excludeIds: string[];
   }): Promise<WhiteCard[]>;
-  drawBlackCard(input: { excludeIds: string[] }): Promise<BlackCard | undefined>;
+  drawBlackCard(input: {
+    excludeIds: string[];
+  }): Promise<BlackCard | undefined>;
   findWhiteCardById(id: string): Promise<WhiteCard | undefined>;
   findBlackCardById(id: string): Promise<BlackCard | undefined>;
 }

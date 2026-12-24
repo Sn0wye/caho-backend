@@ -16,7 +16,11 @@ export interface IRoomOrchestratorService {
   addPlayerToRoom(input: { roomCode: string; player: Player }): Promise<void>;
   joinRoom(input: JoinRoomDTO): Promise<Room>;
   startGame(roomCode: string, requesterId: string): Promise<GameStart>;
-  dealHand(roomCode: string, playerId: string, count: number): Promise<WhiteCard[]>;
+  dealHand(
+    roomCode: string,
+    playerId: string,
+    count: number
+  ): Promise<WhiteCard[]>;
   leaveRoom(input: LeaveRoomDTO): Promise<void>;
   endGame(roomCode: string): Promise<Ranking>;
   handleHostLoss(

@@ -12,7 +12,7 @@ fully-commented `src/plugins/socketio.ts`).
 
 All state-changing actions are **HTTP REST** endpoints (create/join/start room,
 play cards, ready, judge picks winner, end room). The WebSocket is **read-only**:
-a client opens `GET /room/:code` or `GET /:userId` purely to *subscribe*, and the
+a client opens `GET /room/:code` or `GET /:userId` purely to _subscribe_, and the
 server never reads commands off the socket. Controllers mutate the database, then
 publish a typed event to **Redis pub/sub** on a channel keyed by Room Code (room
 events) or user id (private events such as a Player's own drawn cards). The WS

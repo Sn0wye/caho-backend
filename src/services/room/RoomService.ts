@@ -525,7 +525,10 @@ export class RoomService implements IRoomService {
       playerId: winnerPlayerId,
       by: 1
     });
-    const winnerPlayer = await this.getPlayerFromRoom(room.code, winnerPlayerId);
+    const winnerPlayer = await this.getPlayerFromRoom(
+      room.code,
+      winnerPlayerId
+    );
     const gameEnded = winnerPlayer.score >= room.maxPoints;
     const ranking = gameEnded ? await this.endGame(room.code) : null;
 

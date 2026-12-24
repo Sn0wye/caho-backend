@@ -11,28 +11,14 @@
     "strictPropertyInitialization": true,
     "skipLibCheck": true,
     "outDir": "dist",
-    "types": [
-      "bun"
-    ],
-    "lib": [
-      "ES2022"
-    ],
+    "types": ["bun"],
+    "lib": ["ES2022"],
     "checkJs": true,
     "allowJs": true,
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["./src/*"]
     }
   },
-  "include": [
-    "src/**/*",
-    "scripts/**/*",
-    "drizzle.config.ts",
-    "build.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist"
-  ]
+  "include": ["src/**/*", "scripts/**/*", "drizzle.config.ts", "build.ts"],
+  "exclude": ["node_modules", "dist"]
 }

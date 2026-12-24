@@ -210,7 +210,10 @@ export class RoomOrchestrator {
   // alive, so a Host refresh (or React StrictMode's mount/unmount/mount in dev)
   // used to end the Room for everyone. Keep the Host; they stay Inactive until
   // they reconnect. IN_PROGRESS still hands Host to an active Player (issue #3).
-  private async handleHostDrop(roomCode: string, playerId: string): Promise<void> {
+  private async handleHostDrop(
+    roomCode: string,
+    playerId: string
+  ): Promise<void> {
     const room = await this.rooms.getRoom(roomCode);
     if (room.status === 'LOBBY') {
       return;

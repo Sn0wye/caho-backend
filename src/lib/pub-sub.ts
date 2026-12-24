@@ -107,7 +107,12 @@ export class Pubsub {
         .catch(err => {
           this.channels.delete(redisChannel);
           this.log?.error(
-            { event: 'redis.subscription_failed', channel: redisChannel, connectionRole: 'pubsub', err },
+            {
+              event: 'redis.subscription_failed',
+              channel: redisChannel,
+              connectionRole: 'pubsub',
+              err
+            },
             'Redis subscription failed'
           );
           throw err;

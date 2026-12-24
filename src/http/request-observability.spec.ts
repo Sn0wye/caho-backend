@@ -6,9 +6,7 @@ import { fastifySensible } from '@fastify/sensible';
 import { type FastifyBaseLogger, fastify } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import {
-  installHttpObservability
-} from './request-observability';
+import { installHttpObservability } from './request-observability';
 
 let harness: TelemetryTestHarness;
 beforeEach(() => {

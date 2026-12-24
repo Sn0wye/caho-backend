@@ -67,7 +67,10 @@ describe('CardService.getNewWhiteCards when the pool runs dry', () => {
 describe('CardService.getNewBlackCard', () => {
   it('reshuffles the discards, skipping the current card, once every card was shown', async () => {
     const { service, rooms } = await buildService({
-      room: makeRoom({ pickedBlackCards: ['b1', 'b2'], currentBlackCardId: 'b1' }),
+      room: makeRoom({
+        pickedBlackCards: ['b1', 'b2'],
+        currentBlackCardId: 'b1'
+      }),
       blackCards: [black('b1'), black('b2')]
     });
 
