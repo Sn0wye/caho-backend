@@ -23,12 +23,14 @@ jobs:
         with:
           persist-credentials: false
 
-      # Same Bun as the Dockerfile's oven/bun image. No install cache: a cold
-      # `bun ci` (~3 s) costs about what restoring a cache does.
+      # Same Bun as the Dockerfile's oven/bun image. Nothing is cached: PR caches
+      # are not shared between PRs, a cold download or `bun ci` takes 1-2 s, and
+      # saving the 75 MB Bun cache added 3 s to each PR's first run.
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.5.0"
+          no-cache: true
 
       - name: Install dependencies
         run: bun ci
@@ -46,32 +48,31 @@ jobs:
     name: Game store contract (Postgres)
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: caho
-          POSTGRES_PASSWORD: caho
-          POSTGRES_DB: caho_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U caho -d caho_test"
-          --health-interval 2s
-          --health-timeout 5s
-          --health-retries 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      # Same Bun as the Dockerfile's oven/bun image. No install cache: a cold
-      # `bun ci` (~3 s) costs about what restoring a cache does.
+      # The runner image ships Postgres 16, the major docker-compose runs.
+      # Pulling postgres:16 as a service took 11 s of this 21 s job. Naming the
+      # version fails the job if the image ever moves to another major.
+      # SUPERUSER matches what the container's POSTGRES_USER gets.
+      - name: Start Postgres
+        run: |
+          sudo pg_ctlcluster 16 main start
+          sudo -u postgres psql -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE caho LOGIN SUPERUSER PASSWORD 'caho'" \
+            -c "CREATE DATABASE caho_test OWNER caho"
+
+      # Same Bun as the Dockerfile's oven/bun image. Nothing is cached: PR caches
+      # are not shared between PRs, a cold download or `bun ci` takes 1-2 s, and
+      # saving the 75 MB Bun cache added 3 s to each PR's first run.
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.5.0"
+          no-cache: true
 
       - name: Install dependencies
         run: bun ci
