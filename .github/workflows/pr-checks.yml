@@ -63,7 +63,7 @@ jobs:
           sudo pg_ctlcluster 16 main start
           sudo -u postgres psql -v ON_ERROR_STOP=1 \
             -c "CREATE ROLE caho LOGIN SUPERUSER PASSWORD 'caho'" \
-            -c "CREATE DATABASE caho_test OWNER caho"
+            -c "CREATE DATABASE caho_test OWNER caho ENCODING 'UTF8'"
 
       # Same Bun as the Dockerfile's oven/bun image. Nothing is cached: PR caches
       # are not shared between PRs, a cold download or `bun ci` takes 1-2 s, and

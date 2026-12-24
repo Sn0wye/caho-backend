@@ -56,6 +56,9 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
+        with:
+          # The runner is discarded anyway; tearing the builder down took 2-10 s.
+          cleanup: false
 
       - name: Lowercase repository name
         id: repo
@@ -74,8 +77,11 @@ jobs:
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-          cache-from: type=gha,scope=caho-linux-arm64
-          cache-to: type=gha,scope=caho-linux-arm64,mode=max
+          # The published image carries its own cache metadata, so there is no
+          # second upload. Exporting to the Actions cache held the deploy back
+          # up to 20 s to save layers that rebuild in about 3 s.
+          cache-from: type=registry,ref=ghcr.io/${{ steps.repo.outputs.name }}:latest
+          cache-to: type=inline
 
       - name: Deploy to Coolify
         env:
