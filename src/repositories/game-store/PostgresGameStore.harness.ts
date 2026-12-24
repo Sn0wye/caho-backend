@@ -35,6 +35,15 @@ async function resetGameTables(database: Database): Promise<void> {
   await database.execute(sql.raw(`TRUNCATE TABLE ${tables} CASCADE`));
 }
 
+// The pool opens connections on demand. A race whose second query waits for one
+// runs in sequence and passes without the lock it is there to check.
+async function openRacingConnections(database: Database): Promise<void> {
+  const connections = Array.from({ length: 4 }, () =>
+    database.execute(sql`SELECT pg_sleep(0.005)`)
+  );
+  await Promise.all(connections);
+}
+
 async function insertCardPool(
   database: Database,
   pool: CardPool
@@ -95,6 +104,7 @@ export function createPostgresGameStoreHarness(
     async open() {
       await resetGameTables(database);
       await insertCardPool(database, CONTRACT_POOL);
+      await openRacingConnections(database);
       return PostgresGameStoreFactory();
     }
   };

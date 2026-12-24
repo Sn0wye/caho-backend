@@ -33,16 +33,6 @@ async function exhaustSignIns(headers: Record<string, string> = {}): Promise<voi
 }
 
 describe('POST /auth/sign-in rate limit', () => {
-  it('answers 429 after 10 attempts from one IP', async () => {
-    harness = await buildTestApp({ room: makeRoom() });
-    await exhaustSignIns();
-
-    const reply = await signIn();
-
-    expect(reply.statusCode).toBe(429);
-    expect(reply.headers['retry-after']).toBeDefined();
-  });
-
   it('keys on the client IP the proxy forwarded, not the proxy', async () => {
     harness = await buildTestApp({ room: makeRoom() });
     await exhaustSignIns();
@@ -52,19 +42,22 @@ describe('POST /auth/sign-in rate limit', () => {
 
   it("counts each player behind the frontend's server separately", async () => {
     harness = await buildTestApp({ room: makeRoom() });
-    await exhaustSignIns(viaFrontend('198.51.100.1'));
+    await exhaustSignIns(viaFrontend('2001:db8::1'));
 
-    expect((await signIn(viaFrontend('198.51.100.1'))).statusCode).toBe(429);
-    expect((await signIn(viaFrontend('198.51.100.2'))).statusCode).toBe(401);
+    expect((await signIn(viaFrontend('2001:db8::1'))).statusCode).toBe(429);
+    expect((await signIn(viaFrontend('2001:db8::2'))).statusCode).toBe(401);
   });
 
   it('ignores a forwarded IP sent without the right secret', async () => {
     harness = await buildTestApp({ room: makeRoom() });
     await exhaustSignIns();
 
-    const reply = await signIn(viaFrontend('198.51.100.1', 'not-the-secret'));
+    const wrongSecret = await signIn(viaFrontend('198.51.100.1', 'not-the-secret'));
+    const noSecret = await signIn({ [FORWARDED_CLIENT_IP_HEADER]: '198.51.100.1' });
 
-    expect(reply.statusCode).toBe(429);
+    expect(wrongSecret.statusCode).toBe(429);
+    expect(wrongSecret.headers['retry-after']).toBeDefined();
+    expect(noSecret.statusCode).toBe(429);
   });
 });
 

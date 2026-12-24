@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'bun:test';
-import { isHttpsUrl } from './update-profile';
+import { isHttpsUrl, updateProfileRequest } from './update-profile';
 
-describe('isHttpsUrl', () => {
-  it('accepts an https URL', () => {
-    expect(isHttpsUrl('https://avatars.githubusercontent.com/u/1')).toBe(true);
-  });
+// Regression: avatarUrl took any URL z.string().url() parses, javascript: and
+// data: included, and it is shown to every Player at the table.
+describe('updateProfileRequest', () => {
+  it('rejects an avatar that is not an https URL', () => {
+    for (const avatarUrl of ['javascript:alert(1)', 'data:image/svg+xml,<svg/>', 'http://cdn.test/a.png', 'not a url']) {
+      const parsed = updateProfileRequest.safeParse({ username: 'neo', email: null, avatarUrl });
 
-  it('rejects other schemes and unparsable values', () => {
-    expect(isHttpsUrl('javascript:alert(1)')).toBe(false);
-    expect(isHttpsUrl('http://cdn.test/a.png')).toBe(false);
-    expect(isHttpsUrl('not a url')).toBe(false);
+      expect({ avatarUrl, accepted: parsed.success }).toEqual({ avatarUrl, accepted: false });
+      expect({ avatarUrl, https: isHttpsUrl(avatarUrl) }).toEqual({ avatarUrl, https: false });
+    }
   });
 });

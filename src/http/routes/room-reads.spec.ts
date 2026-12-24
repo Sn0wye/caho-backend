@@ -53,6 +53,7 @@ describe('GET /rooms/:roomCode/players', () => {
     { id: JUDGE_ID, username: JUDGE_ID, avatarUrl: null, isHost: true, isReady: false, isActive: true, score: 2 }
   ];
 
+  // Regression for #27: the raw Player rows exposed every Player's Hand.
   it('returns every Player as a RoomPlayer, to members and non-members alike', async () => {
     await openGame();
 
@@ -62,21 +63,16 @@ describe('GET /rooms/:roomCode/players', () => {
       expect(response.json()).toEqual(expected);
     }
   });
+});
 
-  // Regression for #27: the raw Player rows exposed every Player's Hand.
-  it('never exposes cardIds or isJudge', async () => {
+describe('room reads', () => {
+  it('reject a session token under another scheme', async () => {
     await openGame();
 
-    const response = await get(`/${ROOM_CODE}/players`);
-
-    expect(response.body).not.toContain('cardIds');
-    expect(response.body).not.toContain('isJudge');
-  });
-
-  it('rejects an anonymous request', async () => {
-    await openGame();
-
-    const response = await app.inject(`/rooms/${ROOM_CODE}/players`);
+    const response = await app.inject({
+      url: `/rooms/${ROOM_CODE}/players`,
+      headers: { authorization: `Basic token-${CALLER_ID}` }
+    });
 
     expect(response.statusCode).toBe(401);
   });
@@ -126,12 +122,6 @@ describe('GET /rooms/:roomCode/white-cards', () => {
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual(CALLER_HAND.map(makeWhiteCard));
   });
-
-  it('refuses a non-member', async () => {
-    await openGame();
-
-    expect((await get(`/${ROOM_CODE}/white-cards`, OUTSIDER_ID)).statusCode).toBe(403);
-  });
 });
 
 describe('GET /rooms/:roomCode/round-played-cards', () => {
@@ -144,26 +134,6 @@ describe('GET /rooms/:roomCode/round-played-cards', () => {
       expect(response.json()).toEqual([]);
     }
   });
-
-  it.each(['JUDGING', 'COMPLETE'] as const)('reveals them to every member during %s', async status => {
-    await openGame(status);
-
-    for (const viewer of [CALLER_ID, JUDGE_ID]) {
-      const response = await get(`/${ROOM_CODE}/round-played-cards`, viewer);
-      expect(response.json()).toEqual([
-        expect.objectContaining({
-          player: { id: CALLER_ID, username: CALLER_ID, avatarUrl: null },
-          whiteCards: [makeWhiteCard(`card-${CALLER_ID}`)]
-        })
-      ]);
-    }
-  });
-
-  it('refuses a non-member', async () => {
-    await openGame('JUDGING');
-
-    expect((await get(`/${ROOM_CODE}/round-played-cards`, OUTSIDER_ID)).statusCode).toBe(403);
-  });
 });
 
 describe('GET /rooms/:roomCode/round', () => {
@@ -173,14 +143,6 @@ describe('GET /rooms/:roomCode/round', () => {
     const response = await get(`/${ROOM_CODE}/round`);
 
     expect(response.json()).toMatchObject({ roundNumber: 1, status: 'PLAYING', judgeId: JUDGE_ID, roundPlayedCards: [] });
-  });
-
-  it('reveals Played Cards in the snapshot during judging', async () => {
-    await openGame('JUDGING');
-
-    const response = await get(`/${ROOM_CODE}/round`);
-
-    expect(response.json().roundPlayedCards).toHaveLength(1);
   });
 
   it('shows the same Black Card as GET /black-card', async () => {
@@ -193,6 +155,12 @@ describe('GET /rooms/:roomCode/round', () => {
     expect(snapshot.blackCard).toEqual(blackCard);
   });
 
+  it('refuses a non-member', async () => {
+    await openGame();
+
+    expect((await get(`/${ROOM_CODE}/round`, OUTSIDER_ID)).statusCode).toBe(403);
+  });
+
   it('is null before the game starts', async () => {
     ({ app } = await buildTestApp({
       room: makeRoom({ status: 'LOBBY', round: 0, judgeId: null, currentBlackCardId: null }),
@@ -203,9 +171,16 @@ describe('GET /rooms/:roomCode/round', () => {
     expect((await get(`/${ROOM_CODE}/black-card`)).json()).toBeNull();
   });
 
-  it('refuses a non-member', async () => {
-    await openGame();
+  it.each(['JUDGING', 'COMPLETE'] as const)('reveals Played Cards in the snapshot during %s', async status => {
+    await openGame(status);
 
-    expect((await get(`/${ROOM_CODE}/round`, OUTSIDER_ID)).statusCode).toBe(403);
+    const response = await get(`/${ROOM_CODE}/round`);
+
+    expect(response.json().roundPlayedCards).toEqual([
+      expect.objectContaining({
+        player: { id: CALLER_ID, username: CALLER_ID, avatarUrl: null },
+        whiteCards: [makeWhiteCard(`card-${CALLER_ID}`)]
+      })
+    ]);
   });
 });

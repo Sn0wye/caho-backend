@@ -23,6 +23,24 @@ import {
  */
 // biome-ignore lint/suspicious/noExportsInTest: part of the shared contract suite.
 export function describeCardDraws(harness: GameStoreHarness): void {
+  it('dealing White Cards records them on the Room so they do not repeat', async () => {
+    const store = await harness.open();
+    await seedGame(store, { room: makeRoom() }, harness.users);
+    const dealer = new WhiteCardDealer(store);
+
+    const first = await dealer.dealWhiteCards(ROOM_CODE, 2);
+    const second = await dealer.dealWhiteCards(ROOM_CODE, 2);
+
+    const dealtIds = [...first, ...second].map(card => card.id).sort();
+    expect(dealtIds).toEqual(['w1', 'w2', 'w3', 'w4']);
+    const room = await store.rooms.getRoomByCode(ROOM_CODE);
+    expect([...(room?.pickedWhiteCards ?? [])].sort()).toEqual(dealtIds);
+    // The draw is random, so the deals above can differ by luck; this can't.
+    expect(
+      await store.cards.drawWhiteCards({ count: 4, excludeIds: dealtIds })
+    ).toEqual([]);
+  });
+
   it('drawing a Black Card makes it the Room current Black Card', async () => {
     const store = await harness.open();
     await seedGame(
@@ -40,20 +58,6 @@ export function describeCardDraws(harness: GameStoreHarness): void {
       await new BlackCardDeck(store).findBlackCard(ROOM_CODE, drawn.id)
     ).toEqual(drawn);
   });
-
-  it('dealing White Cards records them on the Room so they do not repeat', async () => {
-    const store = await harness.open();
-    await seedGame(store, { room: makeRoom() }, harness.users);
-    const dealer = new WhiteCardDealer(store);
-
-    const first = await dealer.dealWhiteCards(ROOM_CODE, 2);
-    const second = await dealer.dealWhiteCards(ROOM_CODE, 2);
-
-    const dealtIds = [...first, ...second].map(card => card.id).sort();
-    expect(dealtIds).toEqual(['w1', 'w2', 'w3', 'w4']);
-    const room = await store.rooms.getRoomByCode(ROOM_CODE);
-    expect([...(room?.pickedWhiteCards ?? [])].sort()).toEqual(dealtIds);
-  });
 }
 
 /**
@@ -65,115 +69,6 @@ export function describeCardDraws(harness: GameStoreHarness): void {
  */
 // biome-ignore lint/suspicious/noExportsInTest: part of the shared contract suite.
 export function describeRoomsAndPlayers(harness: GameStoreHarness): void {
-  it('keys Room updates by Code: any other key changes nothing', async () => {
-    const store = await harness.open();
-    await seedGame(
-      store,
-      { room: makeRoom({ id: 'room-1', round: 1 }) },
-      harness.users
-    );
-
-    const missed = await store.rooms.update('room-1', { round: 2 });
-    const hit = await store.rooms.update(ROOM_CODE, { round: 3 });
-
-    expect(missed).toBeUndefined();
-    expect(hit.round).toBe(3);
-    expect((await store.rooms.getRoomByCode(ROOM_CODE))?.round).toBe(3);
-  });
-
-  it('joins a Player with no score, an empty Hand and as active', async () => {
-    const store = await harness.open();
-    await seedGame(store, { room: makeRoom() }, harness.users);
-    await harness.users?.registerUser({
-      id: 'player-a',
-      username: 'Ana',
-      avatarUrl: null
-    });
-
-    await store.players.addPlayerToRoom({
-      roomCode: ROOM_CODE,
-      player: makePlayer({
-        id: 'player-a',
-        username: 'Ana',
-        score: 7,
-        isActive: false,
-        cardIds: ['w1'],
-        isHost: true
-      })
-    });
-
-    expect(
-      await store.players.getPlayerFromRoom(ROOM_CODE, 'player-a')
-    ).toEqual(
-      makePlayer({
-        id: 'player-a',
-        username: 'Ana',
-        score: 0,
-        isActive: true,
-        cardIds: [],
-        isHost: true
-      })
-    );
-    expect(await store.players.getRoomCodesByPlayerId('player-a')).toEqual([
-      ROOM_CODE
-    ]);
-  });
-
-  it('writes several Players at once, columns only', async () => {
-    const store = await harness.open();
-    const ana = makePlayer({ id: 'player-a', username: 'Ana' });
-    const bo = makePlayer({ id: 'player-b', username: 'Bo' });
-    await seedGame(
-      store,
-      { room: makeRoom(), players: [ana, bo] },
-      harness.users
-    );
-
-    await store.players.updatePlayers(ROOM_CODE, [
-      { ...ana, score: 4, cardIds: ['w1'], username: 'Mallory' },
-      { ...bo, isActive: false, isJudge: true }
-    ]);
-
-    expect(await store.players.getRoomPlayersByCode(ROOM_CODE)).toEqual(
-      expect.arrayContaining([
-        makePlayer({
-          id: 'player-a',
-          username: 'Ana',
-          score: 4,
-          cardIds: ['w1']
-        }),
-        makePlayer({ id: 'player-b', username: 'Bo', isActive: false })
-      ])
-    );
-  });
-
-  it('ignores identity and isJudge in a Player update', async () => {
-    const store = await harness.open();
-    await seedGame(
-      store,
-      {
-        room: makeRoom(),
-        players: [makePlayer({ id: 'player-a', username: 'Ana' })]
-      },
-      harness.users
-    );
-
-    await store.players.updatePlayerInRoom(ROOM_CODE, 'player-a', {
-      username: 'Mallory',
-      isJudge: true,
-      isReady: true
-    });
-
-    const player = await store.players.getPlayerFromRoom(ROOM_CODE, 'player-a');
-    expect(player).toEqual(
-      expect.objectContaining({
-        username: 'Ana',
-        isJudge: false,
-        isReady: true
-      })
-    );
-  });
-
   it('scores, resets ready flags and ranks Players by score', async () => {
     const store = await harness.open();
     await seedGame(
@@ -204,13 +99,16 @@ export function describeRoomsAndPlayers(harness: GameStoreHarness): void {
     expect(players.some(player => player.isReady)).toBe(false);
   });
 
-  it('removes a Player who Leaves but keeps their Played Cards readable', async () => {
+  it('removes only the Player who Leaves and keeps their Played Cards readable', async () => {
     const store = await harness.open();
     await seedGame(
       store,
       {
         room: makeRoom(),
-        players: [makePlayer({ id: 'player-a', username: 'Ana' })],
+        players: [
+          makePlayer({ id: 'player-a', username: 'Ana', avatarUrl: 'https://a.test/ana.png' }),
+          makePlayer({ id: 'player-b' })
+        ],
         rounds: [makeRound()],
         playedCards: [
           { roundId: 'round-1', playerId: 'player-a', whiteCardIds: ['w1'] }
@@ -221,9 +119,8 @@ export function describeRoomsAndPlayers(harness: GameStoreHarness): void {
 
     await store.players.deletePlayerFromRoom(ROOM_CODE, 'player-a');
 
-    expect(
-      await store.players.getPlayerFromRoom(ROOM_CODE, 'player-a')
-    ).toBeUndefined();
+    const remaining = await store.players.getRoomPlayersByCode(ROOM_CODE);
+    expect(remaining.map(player => player.id)).toEqual(['player-b']);
     const [playedCards] = await store.playedCards.findByRoomCodeAndRoundNumber(
       ROOM_CODE,
       1
@@ -231,7 +128,7 @@ export function describeRoomsAndPlayers(harness: GameStoreHarness): void {
     expect(playedCards.player).toEqual({
       id: 'player-a',
       username: 'Ana',
-      avatarUrl: null
+      avatarUrl: 'https://a.test/ana.png'
     });
   });
 

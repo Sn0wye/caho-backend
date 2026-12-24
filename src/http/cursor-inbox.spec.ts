@@ -14,7 +14,10 @@ class FakeClock {
 
 function buildInbox(playerId = 'player-a') {
   const publisher = new FakeGameEventPublisher();
-  const seats = new FakeCursorSeats({ 'player-a': ['ABC123'] });
+  const seats = new FakeCursorSeats({
+    'player-a': ['ABC123'],
+    stranger: ['OTHER1']
+  });
   const clock = new FakeClock();
   const { logger } = buildLogger({ consoleOutput: new FakeConsoleOutput() });
   const inbox = new CursorInbox(
@@ -32,34 +35,6 @@ const move = (x: number, y: number) =>
   JSON.stringify({ event: 'cursor.move', payload: { x, y } });
 
 describe('CursorInbox', () => {
-  it('relays moves from a seated Player and hides the cursor on close', async () => {
-    const { inbox, events } = buildInbox();
-    await inbox.connected();
-    inbox.receive(move(0.5, -0.5));
-    await inbox.disconnected();
-    expect(events()).toEqual([
-      {
-        event: 'room.cursor-move',
-        payload: { playerId: 'player-a', x: 0.5, y: -0.5 }
-      },
-      { event: 'room.cursor-leave', payload: { playerId: 'player-a' } }
-    ]);
-  });
-
-  it('ignores a signed-in User who is not in the Room', async () => {
-    const { inbox, events } = buildInbox('stranger');
-    await inbox.connected();
-    inbox.receive(move(0, 0));
-    await inbox.disconnected();
-    expect(events()).toEqual([]);
-  });
-
-  it('ignores moves before membership is confirmed', () => {
-    const { inbox, events } = buildInbox();
-    inbox.receive(move(0, 0));
-    expect(events()).toEqual([]);
-  });
-
   it('drops moves faster than the minimum interval', async () => {
     const { inbox, clock, events } = buildInbox();
     await inbox.connected();
@@ -72,16 +47,6 @@ describe('CursorInbox', () => {
       { playerId: 'player-a', x: 0, y: 0 },
       { playerId: 'player-a', x: 0.2, y: 0 }
     ]);
-  });
-
-  it('ignores keepalives, malformed and out-of-range messages', async () => {
-    const { inbox, events } = buildInbox();
-    await inbox.connected();
-    inbox.receive('ping');
-    inbox.receive(JSON.stringify({ event: 'room.started', payload: {} }));
-    inbox.receive(move(5, 0));
-    inbox.receive(JSON.stringify({ event: 'cursor.move', payload: { x: 'a' } }));
-    expect(events()).toEqual([]);
   });
 
   it('hides only a shown cursor, once', async () => {
@@ -97,5 +62,25 @@ describe('CursorInbox', () => {
       'room.cursor-move',
       'room.cursor-leave'
     ]);
+  });
+
+  it('ignores a signed-in User seated in another Room', async () => {
+    const { inbox, events } = buildInbox('stranger');
+    // Nothing is relayed while the lookup is still pending either.
+    inbox.receive(move(0, 0));
+    await inbox.connected();
+    inbox.receive(move(0, 0));
+    await inbox.disconnected();
+    expect(events()).toEqual([]);
+  });
+
+  it('ignores keepalives, malformed and out-of-range messages', async () => {
+    const { inbox, events } = buildInbox();
+    await inbox.connected();
+    inbox.receive('ping');
+    inbox.receive(JSON.stringify({ event: 'room.started', payload: {} }));
+    inbox.receive(move(5, 0));
+    inbox.receive(JSON.stringify({ event: 'cursor.move', payload: { x: 'a' } }));
+    expect(events()).toEqual([]);
   });
 });

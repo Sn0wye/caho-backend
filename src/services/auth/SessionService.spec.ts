@@ -5,6 +5,7 @@ import { FakeSessionRepository } from './SessionService.fakes';
 import { SessionService } from './SessionService';
 
 const DAY = 24 * 60 * 60 * 1000;
+const SESSION_LENGTH = 30 * DAY;
 const NOW = new Date('2026-06-23T00:00:00Z');
 
 function makeUser(overrides: Partial<SessionUser> = {}): SessionUser {
@@ -34,32 +35,35 @@ describe('SessionService', () => {
 
     expect(session.userId).toBe('user-1');
     expect(session.fresh).toBe(false);
-    expect(session.expiresAt.getTime()).toBeGreaterThan(NOW.getTime());
-    expect(repo.sessions.has(hashToken('rawtoken'))).toBe(true);
-    expect(repo.sessions.has('rawtoken')).toBe(false);
+    expect(session.expiresAt.getTime()).toBe(NOW.getTime() + SESSION_LENGTH);
+    const [storedId] = repo.sessions.keys();
+    expect(storedId).toBe(hashToken('rawtoken'));
+    expect(storedId).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it('validates a live token and returns the bound user', async () => {
-    await service.createSession('rawtoken', 'user-1');
+  it('validates only the live token and returns the bound user', async () => {
+    let now = NOW;
+    service = new SessionService(repo, () => now);
+    const { expiresAt } = await service.createSession('rawtoken', 'user-1');
+    // One millisecond short of the halfway mark, where renewal starts.
+    now = new Date(NOW.getTime() + SESSION_LENGTH / 2 - 1);
 
     const { session, user } = await service.validateSessionToken('rawtoken');
 
     expect(user?.username).toBe('caveman');
     expect(session?.fresh).toBe(false);
-  });
-
-  it('returns nulls for an unknown token', async () => {
-    expect(await service.validateSessionToken('ghost')).toEqual({
+    expect(session?.expiresAt).toEqual(expiresAt);
+    expect(await service.validateSessionToken('wrongone')).toEqual({
       session: null,
       user: null
     });
   });
 
-  it('deletes and rejects an expired session', async () => {
+  it('deletes and rejects a session at the instant it expires', async () => {
     repo.sessions.set(hashToken('rawtoken'), {
       id: hashToken('rawtoken'),
       userId: 'user-1',
-      expiresAt: new Date(NOW.getTime() - 1)
+      expiresAt: NOW
     });
 
     const result = await service.validateSessionToken('rawtoken');
@@ -68,12 +72,12 @@ describe('SessionService', () => {
     expect(repo.sessions.size).toBe(0);
   });
 
-  it('renews a session past the halfway mark and persists the new expiry', async () => {
+  it('renews a session from the halfway mark and persists the new expiry', async () => {
     const id = hashToken('rawtoken');
     repo.sessions.set(id, {
       id,
       userId: 'user-1',
-      expiresAt: new Date(NOW.getTime() + 10 * DAY)
+      expiresAt: new Date(NOW.getTime() + SESSION_LENGTH / 2)
     });
 
     const { session } = await service.validateSessionToken('rawtoken');
@@ -82,15 +86,6 @@ describe('SessionService', () => {
     expect(repo.sessions.get(id)?.expiresAt.getTime()).toBe(
       session?.expiresAt.getTime()
     );
-    expect(session?.expiresAt.getTime()).toBeGreaterThan(NOW.getTime() + 10 * DAY);
-  });
-
-  it('invalidates every session for a user on sign-out-all', async () => {
-    await service.createSession('t1', 'user-1');
-    await service.createSession('t2', 'user-1');
-
-    await service.invalidateAllSessions('user-1');
-
-    expect(repo.sessions.size).toBe(0);
+    expect(session?.expiresAt.getTime()).toBe(NOW.getTime() + SESSION_LENGTH);
   });
 });

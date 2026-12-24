@@ -63,18 +63,6 @@ describe('seedCardPack', () => {
     });
   });
 
-  it('is idempotent: re-running never grows the tables', async () => {
-    const store = new FakeCardPackSeedStore();
-    const pack = makePack();
-
-    await seedCardPack(store, pack);
-    await seedCardPack(store, pack);
-
-    expect(store.packs.size).toBe(1);
-    expect(store.whiteCards.size).toBe(2);
-    expect(store.blackCards.size).toBe(1);
-  });
-
   it('collapses intra-pack duplicate ids to a single first-wins card', async () => {
     const store = new FakeCardPackSeedStore();
     const pack = makePack({

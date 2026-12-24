@@ -19,6 +19,17 @@ import {
 const LONG_AGO = new Date(0);
 
 describe('the startup sweep', () => {
+  it('aborts a Round held past a lapsed Judge grace even if play time remains', async () => {
+    const table = await buildTable(tableSeed({
+      rounds: [makeRound({ playDeadline: new Date(Date.now() + 60_000), judgeDeadline: new Date(0) })],
+      playedCards: [makePlayedCards('player-a')]
+    }));
+
+    await table.rounds.reconcile();
+
+    expect(await phaseOf(table)).toBe('ABORTED');
+  });
+
   it('advances a Round whose deadline passed while unsubscribed and leaves the rest', async () => {
     const past = new Date(Date.now() - 60_000);
     const future = new Date(Date.now() + 60_000);
@@ -34,17 +45,6 @@ describe('the startup sweep', () => {
     expect(await phaseOf(table, 2)).toBe('ABORTED');
     expect(await phaseOf(table, 3)).toBe('PLAYING');
     expect(await phaseOf(untouched)).toBe('PLAYING');
-  });
-
-  it('aborts a Round held past a lapsed Judge grace even if play time remains', async () => {
-    const table = await buildTable(tableSeed({
-      rounds: [makeRound({ playDeadline: new Date(Date.now() + 60_000), judgeDeadline: new Date(0) })],
-      playedCards: [makePlayedCards('player-a')]
-    }));
-
-    await table.rounds.reconcile();
-
-    expect(await phaseOf(table)).toBe('ABORTED');
   });
 });
 

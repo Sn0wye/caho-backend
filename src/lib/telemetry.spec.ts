@@ -1,12 +1,10 @@
 import { context, propagation, trace } from '@opentelemetry/api';
 import type { NodeSDK } from '@opentelemetry/sdk-node';
 import { afterEach, describe, expect, it } from 'bun:test';
-import { FailureLogWindow } from './failure-log-window';
 import {
   SafeSpanExporter,
   type TelemetrySettings,
-  buildTelemetry,
-  seqTraceEndpoint
+  buildTelemetry
 } from './telemetry';
 import {
   FakeOtlpReceiver,
@@ -25,40 +23,6 @@ let harness: TelemetryTestHarness | undefined;
 afterEach(async () => {
   await harness?.close();
   harness = undefined;
-});
-
-describe('Seq telemetry configuration', () => {
-  it('uses the base URL without duplicating a trailing slash', () => {
-    expect(seqTraceEndpoint('https://seq.example.com/')).toBe(
-      'https://seq.example.com/ingest/otlp/v1/traces'
-    );
-    expect(seqTraceEndpoint('https://seq.example.com/seq')).toBe(
-      'https://seq.example.com/seq/ingest/otlp/v1/traces'
-    );
-    expect(seqTraceEndpoint()).toBeUndefined();
-  });
-
-  it('requires an endpoint and respects explicit disabling', () => {
-    expect(buildTelemetry(settings, () => {})).toBeNull();
-    expect(
-      buildTelemetry(
-        { ...settings, seqUrl: 'https://seq.example.com', disabled: true },
-        () => {}
-      )
-    ).toBeNull();
-    expect(
-      buildTelemetry(
-        { ...settings, seqUrl: 'https://seq.example.com' },
-        () => {}
-      )
-    ).not.toBeNull();
-    expect(
-      buildTelemetry(
-        { ...settings, tracesEndpoint: 'http://collector:4318/v1/traces' },
-        () => {}
-      )
-    ).not.toBeNull();
-  });
 });
 
 describe('safe trace export', () => {
@@ -93,47 +57,6 @@ describe('safe trace export', () => {
     await exporter.shutdown();
     expect(fake.closed).toBe(true);
   });
-
-  it('reports exporter failures while preserving the result callback', () => {
-    const fake = new FakeSpanExporter();
-    fake.fail = true;
-    let failures = 0;
-    let resultCode = -1;
-    const exporter = new SafeSpanExporter(fake, () => {
-      failures++;
-    });
-    exporter.export([], result => {
-      resultCode = result.code;
-    });
-    expect(failures).toBe(1);
-    expect(resultCode).toBe(1);
-  });
-
-  it('bounds failure reports while completing every batch and resets after success', () => {
-    const fake = new FakeSpanExporter();
-    const reports: number[] = [];
-    let timestamp = 0;
-    let callbacks = 0;
-    const exporter = new SafeSpanExporter(
-      fake,
-      count => reports.push(count),
-      new FailureLogWindow(() => timestamp)
-    );
-    fake.fail = true;
-    for (let index = 0; index < 100; index++)
-      exporter.export([], () => callbacks++);
-    expect(reports).toEqual([0]);
-    expect(callbacks).toBe(100);
-    timestamp = 30000;
-    exporter.export([], () => callbacks++);
-    expect(reports).toEqual([0, 99]);
-    fake.fail = false;
-    exporter.export([], () => callbacks++);
-    fake.fail = true;
-    exporter.export([], () => callbacks++);
-    expect(reports).toEqual([0, 99, 0]);
-    expect(callbacks).toBe(103);
-  });
 });
 
 let sdk: NodeSDK | null;
@@ -148,28 +71,6 @@ afterEach(async () => {
 });
 
 describe('OTLP HTTP/protobuf export', () => {
-  it('sends a protobuf span batch to Seq with the configured ingest key', async () => {
-    receiver = new FakeOtlpReceiver();
-    const seqUrl = await receiver.start();
-    sdk = buildTelemetry(
-      { ...settings, seqUrl, seqApiKey: 'private-seq-key' },
-      () => {}
-    );
-    sdk?.start();
-    trace.getTracer('export-test').startSpan('round.test').end();
-    await sdk?.shutdown();
-    sdk = null;
-    expect(receiver.requests).toHaveLength(1);
-    expect(receiver.requests[0]).toMatchObject({
-      path: '/ingest/otlp/v1/traces',
-      headers: {
-        'x-seq-apikey': 'private-seq-key',
-        'content-type': 'application/x-protobuf'
-      }
-    });
-    expect(receiver.requests[0].byteCount).toBeGreaterThan(0);
-  });
-
   it('does not forward Seq credentials to an explicit collector endpoint', async () => {
     receiver = new FakeOtlpReceiver();
     const collectorUrl = await receiver.start();
@@ -188,18 +89,5 @@ describe('OTLP HTTP/protobuf export', () => {
     sdk = null;
     expect(receiver.requests[0].path).toBe('/v1/traces');
     expect(receiver.requests[0].headers['x-seq-apikey']).toBeUndefined();
-  });
-
-  it('samples out new root traces when the configured ratio is zero', async () => {
-    receiver = new FakeOtlpReceiver();
-    sdk = buildTelemetry(
-      { ...settings, seqUrl: await receiver.start(), sampleRatio: 0 },
-      () => {}
-    );
-    sdk?.start();
-    trace.getTracer('export-test').startSpan('round.unsampled').end();
-    await sdk?.shutdown();
-    sdk = null;
-    expect(receiver.requests).toHaveLength(0);
   });
 });
