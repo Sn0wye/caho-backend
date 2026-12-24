@@ -13,7 +13,6 @@ declare global {
 const RedisConstructor = createRequire(import.meta.url)(
   'ioredis'
 ) as typeof Redis;
-// biome-ignore lint/suspicious/noRedeclare: singleton
 export const redis = global.redis || new RedisConstructor(env.REDIS_URL);
 if (!global.redis) observeRedis(redis, logger, 'primary');
 

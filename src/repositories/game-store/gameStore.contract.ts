@@ -24,7 +24,6 @@ import {
  * @example
  * describeGameStoreContract({ name: 'in-memory', users, open: async pool => new InMemoryGameStore(pool) });
  */
-// biome-ignore lint/suspicious/noExportsInTest: a shared suite, not a spec; gameStore.contract.spec runs it per adapter.
 export function describeGameStoreContract(harness: GameStoreHarness): void {
   describe(`IGameStore contract: ${harness.name}`, () => {
     describeJudgeDerivation(harness);

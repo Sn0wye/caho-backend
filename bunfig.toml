@@ -2,3 +2,21 @@
 # Package bins with a `#!/usr/bin/env node` shebang (drizzle-kit, tsc) run on
 # Bun too, so no script needs Node installed. Same as `bun --bun` per command.
 bun = true
+
+# `bun lint` starts from Bun's defaults: the recommended ESLint and
+# typescript-eslint rules plus its bun:test ones.
+[lint]
+ignorePatterns = [".agents/"]
+
+[lint.rules]
+# A warning by default, which would let dead code pass CI.
+"@typescript-eslint/no-unused-vars" = "error"
+
+# Same style as the frontend, except that imports are not sorted.
+[fmt]
+singleQuote = true
+arrowParens = "avoid"
+trailingComma = "none"
+quoteProps = "preserve"
+# Vendored skills (skills-lock.json has their hashes) and drizzle-kit output.
+ignorePatterns = [".agents/", "migrations/"]
