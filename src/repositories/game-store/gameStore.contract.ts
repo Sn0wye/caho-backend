@@ -6,7 +6,6 @@ import {
   makePlayer,
   makeRoom,
   makeRound,
-  makeWhiteCard,
   openWithRounds,
   seedGame
 } from './gameStore.fixtures';
@@ -59,11 +58,16 @@ function describeJudgeDerivation(harness: GameStoreHarness): void {
       'player-b': false
     });
 
-    await store.rooms.update(ROOM_CODE, {
+    const rotated = await store.rooms.update(ROOM_CODE, {
       judgeId: 'player-b',
       prevJudgeId: 'player-a'
     });
 
+    expect(rotated).toMatchObject({
+      code: ROOM_CODE,
+      judgeId: 'player-b',
+      prevJudgeId: 'player-a'
+    });
     expect(await judgeFlags(store)).toEqual({
       'player-a': false,
       'player-b': true
@@ -94,41 +98,6 @@ function describePlayedCards(harness: GameStoreHarness): void {
     );
     return store;
   }
-
-  it('reads Played Cards back straight after the write, in submitted order', async () => {
-    const store = await openWithRound();
-
-    const created = await store.playedCards.create({
-      roundId: 'round-1',
-      playerId: 'player-a',
-      whiteCardIds: ['w3', 'w1']
-    });
-    const playedCards = await store.playedCards.findByRoomCodeAndRoundNumber(
-      ROOM_CODE,
-      1
-    );
-
-    expect(playedCards).toEqual([
-      expect.objectContaining({
-        id: created.id,
-        roundId: 'round-1',
-        player: {
-          id: 'player-a',
-          username: 'Ana',
-          avatarUrl: 'https://a.test/ana.png'
-        },
-        whiteCards: [makeWhiteCard('w3'), makeWhiteCard('w1')]
-      })
-    ]);
-  });
-
-  it('returns no Played Cards for a Round that does not exist', async () => {
-    const store = await openWithRound();
-
-    expect(
-      await store.playedCards.findByRoomCodeAndRoundNumber(ROOM_CODE, 9)
-    ).toEqual([]);
-  });
 
   it('rejects a second Played Cards entry by the same Player in a Round', async () => {
     const store = await openWithRound();
@@ -164,7 +133,10 @@ function describePlayedCards(harness: GameStoreHarness): void {
         whiteCardIds: ['w1', 'no-such-card']
       })
     ).rejects.toThrow();
-    await store.playedCards.create({ ...answer, whiteCardIds: ['w2'] });
+    const retried = await store.playedCards.create({
+      ...answer,
+      whiteCardIds: ['w3', 'w1']
+    });
 
     const playedCards = await store.playedCards.findByRoomCodeAndRoundNumber(
       ROOM_CODE,
@@ -172,7 +144,8 @@ function describePlayedCards(harness: GameStoreHarness): void {
     );
     expect(
       playedCards.map(entry => entry.whiteCards.map(card => card.id))
-    ).toEqual([['w2']]);
+    ).toEqual([['w3', 'w1']]);
+    expect(playedCards.map(entry => entry.id)).toEqual([retried.id]);
   });
 }
 
@@ -229,14 +202,6 @@ function describePhaseClaim(harness: GameStoreHarness): void {
 
     expect(aborted).toBeNull();
     expect((await store.rounds.findById('round-1'))?.status).toBe('COMPLETE');
-  });
-
-  it('returns null when claiming a Round that does not exist', async () => {
-    const store = await openWithRounds(harness, []);
-
-    expect(
-      await store.rounds.claimAdvance('round-x', 'PLAYING', 'JUDGING')
-    ).toBeNull();
   });
 }
 

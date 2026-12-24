@@ -7,12 +7,8 @@ import {
 } from './oauth-profile';
 
 describe('usernameFromEmail', () => {
-  it('keeps everything before the @', () => {
-    expect(usernameFromEmail('jane.doe@gmail.com')).toBe('jane.doe');
-  });
-
   it('drops characters that are not valid in a handle', () => {
-    expect(usernameFromEmail('jane+caho@gmail.com')).toBe('janecaho');
+    expect(usernameFromEmail('jane.doe+caho@gmail.com')).toBe('jane.doecaho');
   });
 });
 

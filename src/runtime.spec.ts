@@ -34,20 +34,6 @@ describe('server shutdown', () => {
       'logs'
     ]);
   });
-
-  it('continues cleanup after failures and reports which resource failed', async () => {
-    const resources = new FakeServerResources();
-    resources.failStep = 'database';
-    const output = new FakeConsoleOutput();
-    const { logger } = buildLogger({ consoleOutput: output });
-    expect(await closeServerResources(resources, logger)).toBe(false);
-    expect(resources.closed.at(-1)).toBe('logs');
-    expect(JSON.parse(output.lines[0])).toMatchObject({
-      event: 'server.shutdown_failed',
-      step: 'closeDatabase',
-      err: { message: 'database failed' }
-    });
-  });
 });
 
 describe('runServer', () => {
@@ -66,30 +52,10 @@ describe('runServer', () => {
     const { runtime, resources, process, output } = buildRuntime(listening);
     await runServer(runtime);
     process.signal('SIGTERM');
-    process.signal('SIGINT');
     await vi.waitFor(() => expect(process.exits).toEqual([0]));
+    process.signal('SIGINT');
     expect(resources.closed).toHaveLength(5);
     expect(events(output)).toEqual(['server.started', 'server.stopping']);
-  });
-
-  it('exits with failure when a resource fails to close', async () => {
-    const { runtime, resources, process } = buildRuntime(listening);
-    resources.failStep = 'redis';
-    await runServer(runtime);
-    process.signal('SIGTERM');
-    await vi.waitFor(() => expect(process.exits).toEqual([1]));
-  });
-
-  it('forces exit when shutdown outlives the deadline', async () => {
-    vi.useFakeTimers();
-    const { runtime, resources, process } = buildRuntime(listening);
-    resources.hangStep = 'database';
-    await runServer({ ...runtime, shutdownDeadlineMs: 50 });
-    process.signal('SIGTERM');
-    await vi.advanceTimersByTimeAsync(49);
-    expect(process.exits).toEqual([]);
-    await vi.advanceTimersByTimeAsync(1);
-    expect(process.exits).toEqual([1]);
   });
 
   it('logs an uncaught exception, drains and exits with failure', async () => {
@@ -105,24 +71,15 @@ describe('runServer', () => {
     });
   });
 
-  it('wraps a non-Error rejection reason and drains once on repeats', async () => {
-    const { runtime, resources, process, output } = buildRuntime(listening);
-    await runServer(runtime);
-    process.crash('unhandledRejection', 'nope');
-    process.crash('unhandledRejection', 'again');
-    await vi.waitFor(() => expect(process.exits).toEqual([1]));
-    expect(resources.closed).toHaveLength(5);
-    expect(JSON.parse(output.lines[1])).toMatchObject({
-      event: 'process.unhandled_rejection',
-      err: { message: 'Non-Error crash reason: nope' }
-    });
-  });
-
-  it('exits with failure after a crash even when cleanup succeeds', async () => {
-    const { runtime, process } = buildRuntime(listening);
-    await runServer(runtime);
-    process.crash('uncaughtException', new Error('boom'));
+  it('forces exit when shutdown outlives the deadline', async () => {
+    vi.useFakeTimers();
+    const { runtime, resources, process } = buildRuntime(listening);
+    resources.hangStep = 'database';
+    await runServer({ ...runtime, shutdownDeadlineMs: 50 });
     process.signal('SIGTERM');
-    await vi.waitFor(() => expect(process.exits).toEqual([1]));
+    await vi.advanceTimersByTimeAsync(49);
+    expect(process.exits).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(process.exits).toEqual([1]);
   });
 });

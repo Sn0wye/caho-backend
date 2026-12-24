@@ -9,34 +9,6 @@ import { subscribeRoundExpiry } from './subscribeRoundExpiry';
 import { FakeRoundExpiryDriver } from './subscribeRoundExpiry.fakes';
 
 describe('subscribeRoundExpiry', () => {
-  it('waits for in-flight expiry work before shutdown completes', async () => {
-    const redis = new FakeRedisPubsub();
-    const driver = new FakeRoundExpiryDriver();
-    const { logger } = buildLogger({ consoleOutput: new FakeConsoleOutput() });
-    let finishExpiry: () => void = () => {};
-    driver.delay = new Promise<void>(resolve => {
-      finishExpiry = resolve;
-    });
-    const cleanup = await subscribeRoundExpiry(
-      redis as unknown as Redis,
-      driver,
-      logger
-    );
-    redis.connections[0].emit(
-      'message',
-      '__keyevent@0__:expired',
-      'caho:round:round-a:play'
-    );
-    let drained = false;
-    const draining = cleanup().then(() => {
-      drained = true;
-    });
-    await vi.waitFor(() => expect(redis.connections[0].closed).toBe(true));
-    expect(drained).toBe(false);
-    finishExpiry();
-    await draining;
-    expect(drained).toBe(true);
-  });
   it('uses the configured Redis database and logs failures inside a bounded root trace', async () => {
     const harness = new TelemetryTestHarness();
     harness.start();

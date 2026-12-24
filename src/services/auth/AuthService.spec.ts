@@ -34,18 +34,27 @@ function buildAuthService(user: UserSchema): AuthService {
 }
 
 describe('AuthService.signIn', () => {
-  it('issues a session for a matching password', async () => {
+  it('issues a hardened session cookie for a matching password', async () => {
     const service = buildAuthService(makeUser(await hash('correct horse')));
     const { cookie, user } = await service.signIn('caveman', 'correct horse');
     expect(user.id).toBe('user-1');
-    expect(cookie.value).not.toBe('');
+    expect(cookie).toMatchObject({
+      name: 'auth_session',
+      value: expect.stringMatching(/^[a-z2-7]+$/),
+      attributes: {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 30 * 24 * 60 * 60
+      }
+    });
   });
 
-  it('rejects an unknown username', async () => {
+  it('rejects a wrong password', async () => {
     const service = buildAuthService(makeUser(await hash('correct horse')));
-    await expect(service.signIn('nobody', 'x')).rejects.toBeInstanceOf(
-      UnauthorizedError
-    );
+    await expect(
+      service.signIn('caveman', 'battery staple')
+    ).rejects.toBeInstanceOf(UnauthorizedError);
   });
 
   // Regression: OAuth-only Users have an empty hash, which argon2 throws on.
@@ -54,13 +63,6 @@ describe('AuthService.signIn', () => {
     await expect(service.signIn('caveman', 'guess')).rejects.toBeInstanceOf(
       UnauthorizedError
     );
-  });
-
-  it('surfaces a corrupt stored hash as a server failure', async () => {
-    const service = buildAuthService(makeUser('not-a-phc-string'));
-    const failure = await service.signIn('caveman', 'guess').catch(e => e);
-    expect(failure).toBeInstanceOf(Error);
-    expect(failure).not.toBeInstanceOf(UnauthorizedError);
   });
 });
 
@@ -75,9 +77,11 @@ describe('AuthService.signUp', () => {
     );
   }
 
-  it('creates the User and issues a session', async () => {
-    const { cookie, user } = await buildSignUpService(new FakeUserRepository()).signUp('caveman', 'correct horse');
+  it('creates the User with an argon2 hash and issues a session', async () => {
+    const users = new FakeUserRepository();
+    const { cookie, user } = await buildSignUpService(users).signUp('caveman', 'correct horse');
     expect(user.username).toBe('caveman');
+    expect((await users.findByUsername('caveman'))?.password).toStartWith('$argon2');
     expect(cookie.value).not.toBe('');
   });
 

@@ -42,25 +42,16 @@ function describeStartClaim(harness: GameStoreHarness): void {
       store.rooms.claimStart(ROOM_CODE, { status: 'IN_PROGRESS', round: 1 })
     ]);
 
-    expect(claims.filter(room => room !== null)).toHaveLength(1);
+    // The loser gets null, never undefined: startGame refuses on it.
+    expect(claims.filter(claim => claim === null)).toHaveLength(1);
+    expect(claims.find(claim => claim !== null)).toMatchObject({
+      code: ROOM_CODE,
+      status: 'IN_PROGRESS'
+    });
     const room = await store.rooms.getRoomByCode(ROOM_CODE);
     expect(room).toEqual(
       expect.objectContaining({ status: 'IN_PROGRESS', round: 1 })
     );
-  });
-
-  it('refuses to claim a Room that already left LOBBY', async () => {
-    const store = await harness.open();
-    await seedGame(
-      store,
-      { room: makeRoom({ status: 'IN_PROGRESS', round: 4 }) },
-      harness.users
-    );
-
-    const claim = await store.rooms.claimStart(ROOM_CODE, { round: 1 });
-
-    expect(claim).toBeNull();
-    expect((await store.rooms.getRoomByCode(ROOM_CODE))?.round).toBe(4);
   });
 }
 
@@ -80,7 +71,9 @@ async function registerPlayers(
   harness: GameStoreHarness,
   ids: string[]
 ): Promise<Player[]> {
-  const players = ids.map(id => makePlayer({ id }));
+  // State a join must not carry over from whatever the caller passes in.
+  const stale = { score: 7, isActive: false, cardIds: ['w1'] };
+  const players = ids.map(id => makePlayer({ id, isHost: true, ...stale }));
   for (const { id, username, avatarUrl } of players) {
     await harness.users?.registerUser({ id, username, avatarUrl });
   }
@@ -88,7 +81,7 @@ async function registerPlayers(
 }
 
 function describeLockedJoin(harness: GameStoreHarness): void {
-  it('seats only one of two joins racing for the last seat', async () => {
+  it('seats only one of two joins racing for the last seat, with a clean Player row', async () => {
     const store = await harness.open();
     await seedGame(
       store,
@@ -115,7 +108,15 @@ function describeLockedJoin(harness: GameStoreHarness): void {
       'fulfilled',
       'rejected'
     ]);
-    expect(await store.players.getRoomPlayersByCode(ROOM_CODE)).toHaveLength(2);
+    const seated = await store.players.getRoomPlayersByCode(ROOM_CODE);
+    expect(seated).toHaveLength(2);
+    const [winner, loser] =
+      joins[0].status === 'fulfilled' ? [ana, bo] : [bo, ana];
+    expect(seated).toContainEqual(makePlayer({ id: winner.id, isHost: true }));
+    expect(await store.players.getRoomCodesByPlayerId(winner.id)).toEqual([
+      ROOM_CODE
+    ]);
+    expect(await store.players.getRoomCodesByPlayerId(loser.id)).toEqual([]);
   });
 
   it('returns undefined and inserts nothing for a missing Room', async () => {

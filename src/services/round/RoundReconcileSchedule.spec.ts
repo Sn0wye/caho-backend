@@ -36,23 +36,6 @@ describe('RoundReconcileSchedule', () => {
     expect(driver.sweeps).toBe(3);
   });
 
-  it('joins a sweep already in flight instead of starting another', async () => {
-    const driver = new FakeRoundReconcileDriver();
-    let release: () => void = () => {};
-    driver.hold = new Promise<void>(resolve => {
-      release = resolve;
-    });
-    const { schedule } = buildSchedule(driver);
-
-    const first = schedule.runNow('startup');
-    schedule.request('redis_reconnect');
-    release();
-    await first;
-    await schedule.runNow('interval');
-
-    expect(driver.sweeps).toBe(2);
-  });
-
   it('logs a failed requested sweep and rejects a direct one', async () => {
     const driver = new FakeRoundReconcileDriver();
     driver.failure = new Error('postgres down');

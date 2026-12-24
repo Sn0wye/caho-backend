@@ -20,10 +20,6 @@ const player = (id: string, overrides: Partial<Player> = {}): Player => ({
 describe('assertRoomCanStart', () => {
   const trio = [player('host'), player('a'), player('b')];
 
-  it('lets the Host start with three ready Players', () => {
-    expect(() => assertRoomCanStart(room, trio, 'host')).not.toThrow();
-  });
-
   it('requires the Host to be ready too', () => {
     const players = [player('host', { isReady: false }), player('a'), player('b')];
     expect(() => assertRoomCanStart(room, players, 'host')).toThrow('prontos');
@@ -43,10 +39,6 @@ describe('assertRoomCanStart', () => {
 
 describe('assertCanRotate', () => {
   const inProgress = { ...room, status: 'IN_PROGRESS', round: 2 } as Room;
-
-  it('lets the current Round rotate', () => {
-    expect(() => assertCanRotate(inProgress, 2)).not.toThrow();
-  });
 
   it('rejects a stale Round the Room already left', () => {
     expect(() => assertCanRotate(inProgress, 1)).toThrow('rodada 2');

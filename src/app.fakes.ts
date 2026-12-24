@@ -3,8 +3,8 @@ import type { PlayerEvent, RoomEvent } from '@/contracts';
 import { FakeReadinessPostgres, FakeReadinessRedis } from '@/http/routes/checks.fakes';
 import { buildLogger } from '@/lib/logger';
 import { FakeConsoleOutput } from '@/lib/logger.fakes';
-import type { InMemoryGameStore } from '@/repositories/game-store/InMemoryGameStore';
 import type { GameSeed } from '@/repositories/game-store/gameStore.fixtures';
+import type { InMemoryGameStore } from '@/repositories/game-store/InMemoryGameStore';
 import type { IGameEventPublisher } from '@/services/IGameEventPublisher';
 import type { IGameEventSubscriber } from '@/services/IGameEventSubscriber';
 import { AuthService } from '@/services/auth/AuthService';
@@ -86,6 +86,7 @@ export type TestApp = {
   store: InMemoryGameStore;
   bus: FakeEventBus;
   users: FakeUserRepository;
+  timers: FakeRoundTimerStore;
 };
 
 /**
@@ -103,7 +104,8 @@ export async function buildTestApp(seed: GameSeed, userIds: string[] = []): Prom
   const ids = [...(seed.players ?? []).map(player => player.id), ...userIds];
   const sessionUsers = ids.map(makeSessionUser);
   const users = new FakeUserRepository(sessionUsers.map(user => ({ ...user, password: '' })));
-  const game = buildGameModules({ store, timerStore: new FakeRoundTimerStore(), publisher: bus });
+  const timers = new FakeRoundTimerStore();
+  const game = buildGameModules({ store, timerStore: timers, publisher: bus });
   const app = buildApp({
     ...game,
     subscriber: bus,
@@ -114,5 +116,5 @@ export async function buildTestApp(seed: GameSeed, userIds: string[] = []): Prom
     logger: buildLogger({ consoleOutput: new FakeConsoleOutput() }).logger,
     rateLimit: { frontendProxySecret: TEST_FRONTEND_PROXY_SECRET }
   });
-  return { app, store, bus, users };
+  return { app, store, bus, users, timers };
 }

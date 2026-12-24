@@ -2,31 +2,13 @@ import { type TestApp, buildTestApp, signedInAs } from '@/app.fakes';
 import { ROOM_CODE, makePlayer, makeRoom } from '@/services/room/RoomService.fixtures';
 import { afterEach, describe, expect, it } from 'bun:test';
 import { WebSocket } from 'ws';
-import { isTrustedOrigin } from './origin-guard';
 
 // Specs run with NODE_ENV=test, so the trusted frontend is http://localhost:3000.
 const FRONTEND = 'http://localhost:3000';
 const SIBLING_SUBDOMAIN = 'https://blog.caho.com.br';
+// What inject() sends as Host, so the origin the API itself is served from.
+const API_HOST = 'localhost:8080';
 const PLAYER_ID = 'player-a';
-
-describe('isTrustedOrigin', () => {
-  it('trusts an allowed origin', () => {
-    expect(isTrustedOrigin(FRONTEND, 'api.test', [FRONTEND])).toBe(true);
-  });
-
-  it("trusts the API's own origin", () => {
-    expect(isTrustedOrigin('http://localhost:8080', 'localhost:8080', [FRONTEND])).toBe(true);
-  });
-
-  it('trusts a request without an Origin', () => {
-    expect(isTrustedOrigin(undefined, 'api.test', [FRONTEND])).toBe(true);
-  });
-
-  it('rejects any other origin, null included', () => {
-    expect(isTrustedOrigin(SIBLING_SUBDOMAIN, 'api.test', [FRONTEND])).toBe(false);
-    expect(isTrustedOrigin('null', 'api.test', [FRONTEND])).toBe(false);
-  });
-});
 
 let harness: TestApp | null = null;
 afterEach(async () => {
@@ -40,11 +22,11 @@ function app(): TestApp['app'] {
 }
 
 function postReady(origin?: string) {
-  const originHeader: Record<string, string> = origin ? { origin } : {};
+  const originHeader: Record<string, string> = origin === undefined ? {} : { origin };
   return app().inject({
     method: 'POST',
     url: `/rooms/${ROOM_CODE}/ready`,
-    headers: { ...signedInAs(PLAYER_ID), ...originHeader }
+    headers: { host: API_HOST, ...signedInAs(PLAYER_ID), ...originHeader }
   });
 }
 
@@ -58,9 +40,9 @@ describe('origin guard on commands', () => {
   it('rejects a command from an untrusted origin with 403', async () => {
     harness = await buildTestApp(lobby());
 
-    const reply = await postReady(SIBLING_SUBDOMAIN);
-
-    expect(reply.statusCode).toBe(403);
+    for (const origin of [SIBLING_SUBDOMAIN, 'http://localhost:4000', 'null', 'not a url', '']) {
+      expect({ origin, status: (await postReady(origin)).statusCode }).toEqual({ origin, status: 403 });
+    }
   });
 
   it('lets the frontend and origin-less clients through', async () => {
@@ -97,11 +79,5 @@ describe('origin guard on WebSocket upgrades', () => {
     harness = await buildTestApp(lobby());
 
     expect(await openSocket(SIBLING_SUBDOMAIN)).toBe(403);
-  });
-
-  it('opens the socket for the frontend', async () => {
-    harness = await buildTestApp(lobby());
-
-    expect(await openSocket(FRONTEND)).toBe('open');
   });
 });

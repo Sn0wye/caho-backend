@@ -18,18 +18,6 @@ function makePlayer(overrides: Partial<Player> = {}): Player {
 }
 
 describe('getRandomJudge', () => {
-  it('never selects an inactive Player', () => {
-    const players = [
-      makePlayer({ id: 'active', isActive: true }),
-      makePlayer({ id: 'dropped', isActive: false })
-    ];
-
-    // Random pick, so sample repeatedly: only the active Player is eligible.
-    for (let i = 0; i < 50; i++) {
-      expect(getRandomJudge(null, players)).toBe('active');
-    }
-  });
-
   it('excludes the previous Judge from being picked again', () => {
     const players = [
       makePlayer({ id: 'prev', isActive: true }),

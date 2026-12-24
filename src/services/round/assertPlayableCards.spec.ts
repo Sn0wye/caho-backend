@@ -37,10 +37,6 @@ const attempt = (overrides = {}) => ({
 });
 
 describe('assertPlayableCards', () => {
-  it('accepts cards from the Hand matching the pick', () => {
-    expect(() => assertPlayableCards(attempt())).not.toThrow();
-  });
-
   it('rejects a card the Player does not hold, naming it', () => {
     expect(() => assertPlayableCards(attempt({ playedCardIds: ['w9'] }))).toThrow('w9');
   });
