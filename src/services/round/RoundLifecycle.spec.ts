@@ -1,7 +1,5 @@
 import { BadRequestError, ForbiddenError } from '@/errors';
-import {
-  makeBlackCard
-} from '@/repositories/game-store/gameStore.fixtures';
+import { makeBlackCard } from '@/repositories/game-store/gameStore.fixtures';
 import {
   ROOM_CODE,
   findPlayer,
@@ -35,8 +33,16 @@ describe('playing', () => {
     expect(prompts).toHaveLength(1);
     expect(await phaseOf(table)).toBe('JUDGING');
     expect(table.timers.armed.get(judgeKey(ROUND_ID))).toBe(90);
-    const logged = table.output.lines.map(line => JSON.parse(line)).filter(line => line.event === 'round.judging_started');
-    expect(logged).toEqual([expect.objectContaining({ roomCode: ROOM_CODE, roundId: ROUND_ID, playedCount: 2 })]);
+    const logged = table.output.lines
+      .map(line => JSON.parse(line))
+      .filter(line => line.event === 'round.judging_started');
+    expect(logged).toEqual([
+      expect.objectContaining({
+        roomCode: ROOM_CODE,
+        roundId: ROUND_ID,
+        playedCount: 2
+      })
+    ]);
     expect(table.output.lines.join('')).not.toContain('whiteCards');
   });
 
@@ -48,7 +54,17 @@ describe('playing', () => {
     await table.rounds.onPlayerDropped(ROOM_CODE, 'player-b');
 
     expect(eventsNamed(table, 'room.time-to-judge')).toEqual([
-      { event: 'room.time-to-judge', payload: { roundNumber: 1, roundPlayedCards: [expect.objectContaining({ player: expect.objectContaining({ id: 'player-a' }) })] } }
+      {
+        event: 'room.time-to-judge',
+        payload: {
+          roundNumber: 1,
+          roundPlayedCards: [
+            expect.objectContaining({
+              player: expect.objectContaining({ id: 'player-a' })
+            })
+          ]
+        }
+      }
     ]);
   });
 
@@ -56,7 +72,10 @@ describe('playing', () => {
     const table = await buildTable();
     await playAll(table, ['player-a']);
 
-    await table.service.leaveRoom({ roomCode: ROOM_CODE, playerId: 'player-b' });
+    await table.service.leaveRoom({
+      roomCode: ROOM_CODE,
+      playerId: 'player-b'
+    });
     await table.rounds.onPlayerLeft(ROOM_CODE, 'player-b');
 
     expect(eventsNamed(table, 'room.time-to-judge')).toHaveLength(1);
@@ -79,7 +98,9 @@ describe('playing', () => {
   it('rejects a play from the Judge and broadcasts nothing', async () => {
     const table = await buildTable();
 
-    await expect(table.rounds.playCards(ROOM_CODE, JUDGE_ID, [`card-${JUDGE_ID}`])).rejects.toThrow(ForbiddenError);
+    await expect(
+      table.rounds.playCards(ROOM_CODE, JUDGE_ID, [`card-${JUDGE_ID}`])
+    ).rejects.toThrow(ForbiddenError);
     expect(table.publisher.published).toEqual([]);
   });
 });
@@ -97,9 +118,27 @@ describe('the play deadline', () => {
     expect(await phaseOf(table)).toBe('ABORTED');
     expect(next?.judgeId).not.toBe(JUDGE_ID);
     expect(table.timers.armed.get(playKey(next?.id ?? ''))).toBe(60);
-    expect<unknown>(table.publisher.published.map(({ event }) => event)).toEqual([
-      { event: 'room.round-end', payload: { roundNumber: 1, winner: null, winnerId: null, newScore: null, reason: 'aborted' } },
-      { event: 'room.round-start', payload: { roundNumber: 2, judgeId: next?.judgeId, blackCard: makeBlackCard({ id: 'black-2' }) } }
+    expect<unknown>(
+      table.publisher.published.map(({ event }) => event)
+    ).toEqual([
+      {
+        event: 'room.round-end',
+        payload: {
+          roundNumber: 1,
+          winner: null,
+          winnerId: null,
+          newScore: null,
+          reason: 'aborted'
+        }
+      },
+      {
+        event: 'room.round-start',
+        payload: {
+          roundNumber: 2,
+          judgeId: next?.judgeId,
+          blackCard: makeBlackCard({ id: 'black-2' })
+        }
+      }
     ]);
   });
 });
@@ -143,7 +182,9 @@ describe('the Judge', () => {
 
     expect(await phaseOf(table)).toBe('JUDGING');
     expect(table.timers.armed.get(judgeKey(ROUND_ID))).toBe(90);
-    expect((await table.store.rounds.findById(ROUND_ID))?.judgeDeadline).not.toBeNull();
+    expect(
+      (await table.store.rounds.findById(ROUND_ID))?.judgeDeadline
+    ).not.toBeNull();
   });
 
   it('ignores a grace expiry that arrives after the Judge reconnected', async () => {
@@ -197,20 +238,33 @@ describe('the Judge pick', () => {
       table.rounds.judgePick(ROOM_CODE, JUDGE_ID, 'player-b')
     ]);
 
-    expect(picks.map(pick => pick.status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect(picks.map(pick => pick.status).sort()).toEqual([
+      'fulfilled',
+      'rejected'
+    ]);
     const rejected = picks.find(pick => pick.status === 'rejected');
-    expect(rejected?.status === 'rejected' && rejected.reason).toBeInstanceOf(BadRequestError);
+    expect(rejected?.status === 'rejected' && rejected.reason).toBeInstanceOf(
+      BadRequestError
+    );
     expect(eventsNamed(table, 'room.round-end')).toHaveLength(1);
     expect((await findPlayer(table.store, 'player-b'))?.score).toBe(1);
   });
 
   it('rejects a pick while playing, from a non-Judge, or of a Player who did not play', async () => {
-    const playing = await buildTable(tableSeed({ playedCards: [makePlayedCards('player-a')] }));
+    const playing = await buildTable(
+      tableSeed({ playedCards: [makePlayedCards('player-a')] })
+    );
     const judging = await buildTable(judgingSeed());
 
-    await expect(playing.rounds.judgePick(ROOM_CODE, JUDGE_ID, 'player-a')).rejects.toThrow(BadRequestError);
-    await expect(judging.rounds.judgePick(ROOM_CODE, 'player-a', 'player-b')).rejects.toThrow(ForbiddenError);
-    await expect(judging.rounds.judgePick(ROOM_CODE, JUDGE_ID, JUDGE_ID)).rejects.toThrow(BadRequestError);
+    await expect(
+      playing.rounds.judgePick(ROOM_CODE, JUDGE_ID, 'player-a')
+    ).rejects.toThrow(BadRequestError);
+    await expect(
+      judging.rounds.judgePick(ROOM_CODE, 'player-a', 'player-b')
+    ).rejects.toThrow(ForbiddenError);
+    await expect(
+      judging.rounds.judgePick(ROOM_CODE, JUDGE_ID, JUDGE_ID)
+    ).rejects.toThrow(BadRequestError);
     expect(await phaseOf(judging)).toBe('JUDGING');
   });
 });

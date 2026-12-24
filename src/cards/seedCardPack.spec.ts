@@ -6,8 +6,14 @@ import { type CardPackSeedStore, seedCardPack } from './seedCardPack';
 // logic can be exercised without a live Postgres. A real-DB integration test of
 // the drizzle store is tracked for later. See issue #5.
 class FakeCardPackSeedStore implements CardPackSeedStore {
-  readonly packs = new Map<string, { id: string; name: string; slug: string }>();
-  readonly whiteCards = new Map<string, { id: string; text: string; packId: string }>();
+  readonly packs = new Map<
+    string,
+    { id: string; name: string; slug: string }
+  >();
+  readonly whiteCards = new Map<
+    string,
+    { id: string; text: string; packId: string }
+  >();
   readonly blackCards = new Map<
     string,
     { id: string; text: string; pick: number; packId: string }
@@ -17,7 +23,9 @@ class FakeCardPackSeedStore implements CardPackSeedStore {
     if (!this.packs.has(pack.id)) this.packs.set(pack.id, pack);
   }
 
-  async upsertWhiteCards(cards: { id: string; text: string; packId: string }[]) {
+  async upsertWhiteCards(
+    cards: { id: string; text: string; packId: string }[]
+  ) {
     for (const card of cards) {
       if (!this.whiteCards.has(card.id)) this.whiteCards.set(card.id, card);
     }
@@ -42,7 +50,9 @@ function makePack(overrides: Partial<CardPack> = {}): CardPack {
         { id: 'white-1', text: 'first white', packId: 'base-pack' },
         { id: 'white-2', text: 'second white', packId: 'base-pack' }
       ],
-      black: [{ id: 'black-1', text: 'first black', pick: 1, packId: 'base-pack' }]
+      black: [
+        { id: 'black-1', text: 'first black', pick: 1, packId: 'base-pack' }
+      ]
     },
     ...overrides
   };

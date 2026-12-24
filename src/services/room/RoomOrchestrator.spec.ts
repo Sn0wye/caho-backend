@@ -2,9 +2,7 @@ import { BadRequestError } from '@/errors';
 import { buildLogger } from '@/lib/logger';
 import { FakeConsoleOutput } from '@/lib/logger.fakes';
 import type { InMemoryGameStore } from '@/repositories/game-store/InMemoryGameStore';
-import {
-  type GameSeed
-} from '@/repositories/game-store/gameStore.fixtures';
+import { type GameSeed } from '@/repositories/game-store/gameStore.fixtures';
 import { FakeGameEventPublisher } from '@/services/IGameEventPublisher.fakes';
 import { RoundLifecycle } from '@/services/round/RoundLifecycle';
 import { FakeRoundTimerStore } from '@/services/round/RoundTimerStore.fakes';
@@ -282,9 +280,9 @@ describe('RoomOrchestrator.playerReady', () => {
   it('rejects the toggle mid-game, where ready means "played this Round"', async () => {
     const { orchestrator, publisher } = await build();
 
-    await expect(orchestrator.playerReady(ROOM_CODE, 'player-a')).rejects.toThrow(
-      BadRequestError
-    );
+    await expect(
+      orchestrator.playerReady(ROOM_CODE, 'player-a')
+    ).rejects.toThrow(BadRequestError);
     expect(publisher.published).toEqual([]);
   });
 });

@@ -80,7 +80,9 @@ describe('CursorInbox', () => {
     inbox.receive('ping');
     inbox.receive(JSON.stringify({ event: 'room.started', payload: {} }));
     inbox.receive(move(5, 0));
-    inbox.receive(JSON.stringify({ event: 'cursor.move', payload: { x: 'a' } }));
+    inbox.receive(
+      JSON.stringify({ event: 'cursor.move', payload: { x: 'a' } })
+    );
     expect(events()).toEqual([]);
   });
 });

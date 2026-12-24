@@ -30,16 +30,20 @@ export class CardService {
       count,
       excludeIds: room.pickedWhiteCards
     });
-    const recycled = fresh.length < count
-      ? await this.cardRepository.drawWhiteCards({
-          count: count - fresh.length,
-          excludeIds: fresh.map(c => c.id)
-        })
-      : [];
+    const recycled =
+      fresh.length < count
+        ? await this.cardRepository.drawWhiteCards({
+            count: count - fresh.length,
+            excludeIds: fresh.map(c => c.id)
+          })
+        : [];
 
     const drawnIds = [...fresh, ...recycled].map(c => c.id);
-    const ledger = recycled.length > 0 ? drawnIds : [...room.pickedWhiteCards, ...drawnIds];
-    await this.roomRepository.update(this.roomCode, { pickedWhiteCards: ledger });
+    const ledger =
+      recycled.length > 0 ? drawnIds : [...room.pickedWhiteCards, ...drawnIds];
+    await this.roomRepository.update(this.roomCode, {
+      pickedWhiteCards: ledger
+    });
 
     return [...fresh, ...recycled];
   }
@@ -52,9 +56,11 @@ export class CardService {
     const fresh = await this.cardRepository.drawBlackCard({
       excludeIds: room.pickedBlackCards
     });
-    const card = fresh ?? (await this.cardRepository.drawBlackCard({
-      excludeIds: room.currentBlackCardId ? [room.currentBlackCardId] : []
-    }));
+    const card =
+      fresh ??
+      (await this.cardRepository.drawBlackCard({
+        excludeIds: room.currentBlackCardId ? [room.currentBlackCardId] : []
+      }));
 
     if (!card) {
       throw new Error(`No Black Card left to draw for Room: ${this.roomCode}`);

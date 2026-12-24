@@ -23,7 +23,6 @@ export const signUpController = async (
       }
     },
     async (req, res) => {
-
       const { username, password } = req.body;
       const { cookie, user } = await authService.signUp(username, password);
       req.log.info(

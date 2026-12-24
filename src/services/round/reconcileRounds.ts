@@ -84,8 +84,7 @@ function resumeLogged(
 }
 
 export type StalledRotationStep =
-  | { kind: 'rotate' }
-  | { kind: 'open'; judgeId: string };
+  { kind: 'rotate' } | { kind: 'open'; judgeId: string };
 
 /**
  * Where a dead rotation stopped. rotateJudge moves the Room to the next Round

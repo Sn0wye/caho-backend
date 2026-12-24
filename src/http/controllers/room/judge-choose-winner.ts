@@ -3,10 +3,7 @@ import type { GameModules } from '@/composition/game-modules';
 import { ensureAuth } from '@/plugins/ensure-auth';
 import { z } from 'zod';
 
-export const judgeChooseWinner = async (
-  app: App,
-  { rounds }: GameModules
-) => {
+export const judgeChooseWinner = async (app: App, { rounds }: GameModules) => {
   app.register(ensureAuth).post(
     '/:roomCode/winner',
     {

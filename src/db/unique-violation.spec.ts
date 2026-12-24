@@ -3,6 +3,8 @@ import { isUniqueViolation } from './unique-violation';
 
 describe('isUniqueViolation', () => {
   it('rejects other SQLSTATEs', () => {
-    expect(isUniqueViolation(Object.assign(new Error('fk'), { code: '23503' }))).toBe(false);
+    expect(
+      isUniqueViolation(Object.assign(new Error('fk'), { code: '23503' }))
+    ).toBe(false);
   });
 });

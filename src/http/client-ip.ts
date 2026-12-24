@@ -20,7 +20,9 @@ export const FRONTEND_PROXY_SECRET_HEADER = 'x-caho-proxy-secret';
 export function clientIpResolver(
   frontendProxySecret: string | undefined
 ): (req: FastifyRequest) => string {
-  const expected = frontendProxySecret ? Buffer.from(frontendProxySecret) : null;
+  const expected = frontendProxySecret
+    ? Buffer.from(frontendProxySecret)
+    : null;
   return req => {
     if (!expected || !hasSecret(req, expected)) return req.ip;
     const forwarded = req.headers[FORWARDED_CLIENT_IP_HEADER];

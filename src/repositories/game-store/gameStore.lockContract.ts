@@ -21,7 +21,6 @@ import {
  * @example
  * describeRaceGuards(harness); // inside describeGameStoreContract
  */
-// biome-ignore lint/suspicious/noExportsInTest: part of the shared contract suite.
 export function describeRaceGuards(harness: GameStoreHarness): void {
   describeStartClaim(harness);
   describeLockedJoin(harness);

@@ -29,10 +29,20 @@ afterEach(async () => {
 async function openGame(status: Round['status'] = 'PLAYING'): Promise<App> {
   ({ app } = await buildTestApp(
     {
-      room: makeRoom({ hostId: JUDGE_ID, judgeId: JUDGE_ID, password: 'secret' }),
+      room: makeRoom({
+        hostId: JUDGE_ID,
+        judgeId: JUDGE_ID,
+        password: 'secret'
+      }),
       players: [
         makePlayer({ id: CALLER_ID, cardIds: CALLER_HAND }),
-        makePlayer({ id: JUDGE_ID, isHost: true, isJudge: true, score: 2, cardIds: ['judge-1'] })
+        makePlayer({
+          id: JUDGE_ID,
+          isHost: true,
+          isJudge: true,
+          score: 2,
+          cardIds: ['judge-1']
+        })
       ],
       rounds: [makeRound({ status })],
       playedCards: [makePlayedCards(CALLER_ID)]
@@ -49,8 +59,24 @@ function get(path: string, userId = CALLER_ID) {
 describe('GET /rooms/:roomCode/players', () => {
   // Written out so it can't mirror toRoomPlayer.
   const expected: RoomPlayer[] = [
-    { id: CALLER_ID, username: CALLER_ID, avatarUrl: null, isHost: false, isReady: false, isActive: true, score: 0 },
-    { id: JUDGE_ID, username: JUDGE_ID, avatarUrl: null, isHost: true, isReady: false, isActive: true, score: 2 }
+    {
+      id: CALLER_ID,
+      username: CALLER_ID,
+      avatarUrl: null,
+      isHost: false,
+      isReady: false,
+      isActive: true,
+      score: 0
+    },
+    {
+      id: JUDGE_ID,
+      username: JUDGE_ID,
+      avatarUrl: null,
+      isHost: true,
+      isReady: false,
+      isActive: true,
+      score: 2
+    }
   ];
 
   // Regression for #27: the raw Player rows exposed every Player's Hand.
@@ -85,7 +111,11 @@ describe('GET /rooms/:roomCode', () => {
     const response = await get(`/${ROOM_CODE}`);
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toMatchObject({ code: ROOM_CODE, judgeId: JUDGE_ID, hasPassword: true });
+    expect(response.json()).toMatchObject({
+      code: ROOM_CODE,
+      judgeId: JUDGE_ID,
+      hasPassword: true
+    });
     expect(response.body).not.toContain('"password"');
     expect(response.body).not.toContain('secret');
   });
@@ -100,14 +130,28 @@ describe('GET /rooms/:roomCode', () => {
 describe('GET /rooms/list', () => {
   it('lists a locked lobby with hasPassword, never the password', async () => {
     ({ app } = await buildTestApp({
-      room: makeRoom({ status: 'LOBBY', round: 0, hostId: JUDGE_ID, judgeId: null, password: 'secret' }),
-      players: [makePlayer({ id: CALLER_ID }), makePlayer({ id: JUDGE_ID, isHost: true })]
+      room: makeRoom({
+        status: 'LOBBY',
+        round: 0,
+        hostId: JUDGE_ID,
+        judgeId: null,
+        password: 'secret'
+      }),
+      players: [
+        makePlayer({ id: CALLER_ID }),
+        makePlayer({ id: JUDGE_ID, isHost: true })
+      ]
     }));
 
     const response = await get('/list');
 
     expect(response.json()).toEqual([
-      expect.objectContaining({ code: ROOM_CODE, hostUsername: JUDGE_ID, playerCount: 2, hasPassword: true })
+      expect.objectContaining({
+        code: ROOM_CODE,
+        hostUsername: JUDGE_ID,
+        playerCount: 2,
+        hasPassword: true
+      })
     ]);
     expect(response.body).not.toContain('secret');
   });
@@ -130,7 +174,12 @@ describe('GET /rooms/:roomCode/round', () => {
 
     for (const viewer of [CALLER_ID, JUDGE_ID]) {
       const response = await get(`/${ROOM_CODE}/round`, viewer);
-      expect(response.json()).toMatchObject({ roundNumber: 1, status: 'PLAYING', judgeId: JUDGE_ID, roundPlayedCards: [] });
+      expect(response.json()).toMatchObject({
+        roundNumber: 1,
+        status: 'PLAYING',
+        judgeId: JUDGE_ID,
+        roundPlayedCards: []
+      });
     }
   });
 
@@ -139,34 +188,49 @@ describe('GET /rooms/:roomCode/round', () => {
 
     const snapshot = (await get(`/${ROOM_CODE}/round`)).json();
 
-    expect(snapshot.blackCard).toEqual({ id: 'black-1', text: 'black prompt', pick: 1, packId: 'fake-pack' });
+    expect(snapshot.blackCard).toEqual({
+      id: 'black-1',
+      text: 'black prompt',
+      pick: 1,
+      packId: 'fake-pack'
+    });
   });
 
   it('refuses a non-member', async () => {
     await openGame();
 
-    expect((await get(`/${ROOM_CODE}/round`, OUTSIDER_ID)).statusCode).toBe(403);
+    expect((await get(`/${ROOM_CODE}/round`, OUTSIDER_ID)).statusCode).toBe(
+      403
+    );
   });
 
   it('is null before the game starts', async () => {
     ({ app } = await buildTestApp({
-      room: makeRoom({ status: 'LOBBY', round: 0, judgeId: null, currentBlackCardId: null }),
+      room: makeRoom({
+        status: 'LOBBY',
+        round: 0,
+        judgeId: null,
+        currentBlackCardId: null
+      }),
       players: [makePlayer({ id: CALLER_ID })]
     }));
 
     expect((await get(`/${ROOM_CODE}/round`)).json()).toBeNull();
   });
 
-  it.each(['JUDGING', 'COMPLETE'] as const)('reveals Played Cards in the snapshot during %s', async status => {
-    await openGame(status);
+  it.each(['JUDGING', 'COMPLETE'] as const)(
+    'reveals Played Cards in the snapshot during %s',
+    async status => {
+      await openGame(status);
 
-    const response = await get(`/${ROOM_CODE}/round`);
+      const response = await get(`/${ROOM_CODE}/round`);
 
-    expect(response.json().roundPlayedCards).toEqual([
-      expect.objectContaining({
-        player: { id: CALLER_ID, username: CALLER_ID, avatarUrl: null },
-        whiteCards: [makeWhiteCard(`card-${CALLER_ID}`)]
-      })
-    ]);
-  });
+      expect(response.json().roundPlayedCards).toEqual([
+        expect.objectContaining({
+          player: { id: CALLER_ID, username: CALLER_ID, avatarUrl: null },
+          whiteCards: [makeWhiteCard(`card-${CALLER_ID}`)]
+        })
+      ]);
+    }
+  );
 });

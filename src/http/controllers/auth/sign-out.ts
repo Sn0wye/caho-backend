@@ -20,7 +20,6 @@ export const signOutController = async (
     },
     async (req, res) => {
       try {
-
         const session = req.getSession();
 
         const cookie = await authService.signOut(session.id);

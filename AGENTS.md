@@ -49,6 +49,7 @@
 
 - Use the language default formatter (`cargo fmt`, `gofmt`, `prettier`,
   `black`, `rubocop -A`). Don't discuss style beyond that.
+- In this repo that is `bun run format`. Lint with `bun run lint`. CI checks both.
 
 ## Logging
 

@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Tests and types
+    name: Tests, types, lint and format
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     steps:
@@ -29,7 +29,7 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: "1.5.0"
+          bun-version: '1.5.0'
           no-cache: true
 
       - name: Install dependencies
@@ -40,6 +40,16 @@ jobs:
 
       - name: Type check
         run: bun run typecheck
+
+      # Steps, not a job: each takes under a second, a second job's setup more.
+      # They run even after a failure, so one push shows every result.
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: bun run lint
+
+      - name: Format
+        if: ${{ !cancelled() }}
+        run: bun run format:check
 
   # The game-store contract against a real Postgres (issue #24): verifies the
   # idempotent phase claim and expired-Round sweep SQL that ADR-0003 relies on.
@@ -71,7 +81,7 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: "1.5.0"
+          bun-version: '1.5.0'
           no-cache: true
 
       - name: Install dependencies

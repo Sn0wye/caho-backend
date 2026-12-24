@@ -21,7 +21,6 @@ import {
  * @example
  * describeCardDraws(harness); // inside describeGameStoreContract
  */
-// biome-ignore lint/suspicious/noExportsInTest: part of the shared contract suite.
 export function describeCardDraws(harness: GameStoreHarness): void {
   it('dealing White Cards records them on the Room so they do not repeat', async () => {
     const store = await harness.open();
@@ -67,7 +66,6 @@ export function describeCardDraws(harness: GameStoreHarness): void {
  * @example
  * describeRoomsAndPlayers(harness); // inside describeGameStoreContract
  */
-// biome-ignore lint/suspicious/noExportsInTest: part of the shared contract suite.
 export function describeRoomsAndPlayers(harness: GameStoreHarness): void {
   it('scores, resets ready flags and ranks Players by score', async () => {
     const store = await harness.open();
@@ -106,7 +104,11 @@ export function describeRoomsAndPlayers(harness: GameStoreHarness): void {
       {
         room: makeRoom(),
         players: [
-          makePlayer({ id: 'player-a', username: 'Ana', avatarUrl: 'https://a.test/ana.png' }),
+          makePlayer({
+            id: 'player-a',
+            username: 'Ana',
+            avatarUrl: 'https://a.test/ana.png'
+          }),
           makePlayer({ id: 'player-b' })
         ],
         rounds: [makeRound()],

@@ -53,7 +53,11 @@ export interface IRoomService {
     roomCode: string;
     cardsPerPlayer: number;
   }): Promise<DealtHand[]>;
-  dealHand(roomCode: string, playerId: string, count: number): Promise<WhiteCard[]>;
+  dealHand(
+    roomCode: string,
+    playerId: string,
+    count: number
+  ): Promise<WhiteCard[]>;
 }
 
 export type DealtHand = { playerId: string; cards: WhiteCard[] };

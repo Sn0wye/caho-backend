@@ -1,9 +1,6 @@
 import type { App } from '@/app';
 import { CAHO_REDIS_PREFIX } from '@/db/redis-prefix';
-import {
-  type RateLimitOptions,
-  fastifyRateLimit
-} from '@fastify/rate-limit';
+import { type RateLimitOptions, fastifyRateLimit } from '@fastify/rate-limit';
 import type Redis from 'ioredis';
 import { clientIpResolver } from './client-ip';
 

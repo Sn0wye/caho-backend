@@ -47,9 +47,7 @@ function buildAuthHarness(authenticated = true) {
 describe('auth failure logging', () => {
   it('preserves 401 for wrong credentials while surfacing dependency failures as 500', async () => {
     const { app, output, auth } = buildAuthHarness();
-    auth.signInError = new UnauthorizedError(
-      'invalid credentials'
-    );
+    auth.signInError = new UnauthorizedError('invalid credentials');
     const rejected = await app.inject({
       method: 'POST',
       url: '/sign-in',

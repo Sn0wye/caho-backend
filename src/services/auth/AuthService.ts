@@ -149,9 +149,8 @@ export class AuthService {
     authorizationCode: string;
   }) {
     try {
-      const tokens = await githubAuth.validateAuthorizationCode(
-        authorizationCode
-      );
+      const tokens =
+        await githubAuth.validateAuthorizationCode(authorizationCode);
       const accessToken = tokens.accessToken();
       const githubUser = await fetchGithubJson<GithubUser>(
         '/user',

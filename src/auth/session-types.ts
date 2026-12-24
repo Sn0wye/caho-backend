@@ -20,5 +20,4 @@ export type Session = {
 };
 
 export type SessionValidationResult =
-  | { session: Session; user: SessionUser }
-  | { session: null; user: null };
+  { session: Session; user: SessionUser } | { session: null; user: null };

@@ -8,18 +8,19 @@ import type { InMemoryGameTables } from './InMemoryGameTables';
 export class InMemoryCardRepository implements ICardRepository {
   constructor(private readonly tables: InMemoryGameTables) {}
 
-  async drawWhiteCards(input: { count: number; excludeIds: string[] }): Promise<
-    WhiteCard[]
-  > {
+  async drawWhiteCards(input: {
+    count: number;
+    excludeIds: string[];
+  }): Promise<WhiteCard[]> {
     return this.tables.whiteCards
       .filter(card => !input.excludeIds.includes(card.id))
       .slice(0, input.count)
       .map(card => ({ ...card }));
   }
 
-  async drawBlackCard(input: { excludeIds: string[] }): Promise<
-    BlackCard | undefined
-  > {
+  async drawBlackCard(input: {
+    excludeIds: string[];
+  }): Promise<BlackCard | undefined> {
     const card = this.tables.blackCards.find(
       card => !input.excludeIds.includes(card.id)
     );

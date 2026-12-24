@@ -10,7 +10,10 @@ export class FakeGameEventPublisher implements IGameEventPublisher {
     event: RoomEvent | PlayerEvent;
   }> = [];
 
-  async publish(channel: string, event: RoomEvent | PlayerEvent): Promise<void> {
+  async publish(
+    channel: string,
+    event: RoomEvent | PlayerEvent
+  ): Promise<void> {
     this.published.push({ channel, event });
   }
 }

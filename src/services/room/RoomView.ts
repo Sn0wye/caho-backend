@@ -30,7 +30,11 @@ const REVEALED_PHASES: Round['status'][] = ['JUDGING', 'COMPLETE'];
  * @example
  * publish(roomCode, { event: 'room.player-update', payload: toRoomPlayer(player) });
  */
-export function toRoomPlayer({ cardIds: _cardIds, isJudge: _isJudge, ...player }: Player): RoomPlayer {
+export function toRoomPlayer({
+  cardIds: _cardIds,
+  isJudge: _isJudge,
+  ...player
+}: Player): RoomPlayer {
   return player;
 }
 
@@ -129,7 +133,10 @@ export class RoomView {
     if (!round) {
       return null;
     }
-    const card = await this.deck.findBlackCard(round.roomCode, round.blackCardId);
+    const card = await this.deck.findBlackCard(
+      round.roomCode,
+      round.blackCardId
+    );
     return card ?? null;
   }
 
@@ -155,7 +162,10 @@ export class RoomView {
     roomCode: string,
     viewerId: string
   ): Promise<Player> {
-    const viewer = await this.store.players.getPlayerFromRoom(roomCode, viewerId);
+    const viewer = await this.store.players.getPlayerFromRoom(
+      roomCode,
+      viewerId
+    );
     if (!viewer) {
       throw new ForbiddenError(
         `Você não está na sala ${roomCode} (usuário ${viewerId}); entre na sala para ver o jogo.`

@@ -38,7 +38,9 @@ const attempt = (overrides = {}) => ({
 
 describe('assertPlayableCards', () => {
   it('rejects a card the Player does not hold, naming it', () => {
-    expect(() => assertPlayableCards(attempt({ playedCardIds: ['w9'] }))).toThrow('w9');
+    expect(() =>
+      assertPlayableCards(attempt({ playedCardIds: ['w9'] }))
+    ).toThrow('w9');
   });
 
   it('rejects the same card twice', () => {

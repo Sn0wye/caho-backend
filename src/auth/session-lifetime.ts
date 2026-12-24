@@ -20,8 +20,7 @@ export function assessSession(expiresAt: Date, now: Date): SessionAssessment {
     return { expired: true, fresh: false, expiresAt };
   }
 
-  const renewDue =
-    now.getTime() >= expiresAt.getTime() - RENEWAL_THRESHOLD_MS;
+  const renewDue = now.getTime() >= expiresAt.getTime() - RENEWAL_THRESHOLD_MS;
 
   if (renewDue) {
     return { expired: false, fresh: true, expiresAt: freshExpiry(now) };

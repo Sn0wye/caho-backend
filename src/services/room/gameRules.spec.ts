@@ -21,12 +21,20 @@ describe('assertRoomCanStart', () => {
   const trio = [player('host'), player('a'), player('b')];
 
   it('requires the Host to be ready too', () => {
-    const players = [player('host', { isReady: false }), player('a'), player('b')];
+    const players = [
+      player('host', { isReady: false }),
+      player('a'),
+      player('b')
+    ];
     expect(() => assertRoomCanStart(room, players, 'host')).toThrow('prontos');
   });
 
   it('rejects fewer than three active Players', () => {
-    const players = [player('host'), player('a'), player('b', { isActive: false })];
+    const players = [
+      player('host'),
+      player('a'),
+      player('b', { isActive: false })
+    ];
     expect(() => assertRoomCanStart(room, players, 'host')).toThrow('3');
   });
 
@@ -45,6 +53,8 @@ describe('assertCanRotate', () => {
   });
 
   it('rejects a Room that is no longer in progress', () => {
-    expect(() => assertCanRotate({ ...inProgress, status: 'FINISHED' }, 2)).toThrow('FINISHED');
+    expect(() =>
+      assertCanRotate({ ...inProgress, status: 'FINISHED' }, 2)
+    ).toThrow('FINISHED');
   });
 });

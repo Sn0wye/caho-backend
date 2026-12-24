@@ -19,10 +19,12 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "bun scripts/seed.ts",
     "db:setup": "bun src/migrate.ts",
-    "typecheck": "bun check --no-script",
-    "clean": "git clean -xdf node_modules",
-    "check": "biome check .",
-    "check:fix": "biome check . --apply"
+    "typecheck": "bun check",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
+    "clean": "git clean -xdf node_modules"
   },
   "dependencies": {
     "@fastify/cookie": "^9.3.1",
@@ -62,7 +64,6 @@
     "@types/bun": "^1.5.0",
     "@types/pg": "^8.11.5",
     "@types/ws": "^8.5.10",
-    "biome": "^0.3.3",
     "drizzle-kit": "^0.21.2"
   },
   "packageManager": "bun@1.5.0"

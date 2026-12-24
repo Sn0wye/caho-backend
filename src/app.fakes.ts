@@ -1,6 +1,12 @@
-import type { SessionUser, SessionValidationResult } from '@/auth/session-types';
+import type {
+  SessionUser,
+  SessionValidationResult
+} from '@/auth/session-types';
 import type { PlayerEvent, RoomEvent } from '@/contracts';
-import { FakeReadinessPostgres, FakeReadinessRedis } from '@/http/routes/checks.fakes';
+import {
+  FakeReadinessPostgres,
+  FakeReadinessRedis
+} from '@/http/routes/checks.fakes';
 import { buildLogger } from '@/lib/logger';
 import { FakeConsoleOutput } from '@/lib/logger.fakes';
 import type { GameSeed } from '@/repositories/game-store/gameStore.fixtures';
@@ -22,7 +28,10 @@ type GameEvent = RoomEvent | PlayerEvent;
 // channel's live subscribers, like Pubsub does across processes.
 export class FakeEventBus implements IGameEventPublisher, IGameEventSubscriber {
   readonly published: Array<{ channel: string; event: GameEvent }> = [];
-  private readonly receivers = new Map<string, Set<(event: GameEvent) => void>>();
+  private readonly receivers = new Map<
+    string,
+    Set<(event: GameEvent) => void>
+  >();
 
   async publish(channel: string, event: GameEvent): Promise<void> {
     this.published.push({ channel, event });
@@ -51,9 +60,16 @@ export class FakeSessionValidator {
   constructor(private readonly users: SessionUser[]) {}
 
   async validateSessionToken(token: string): Promise<SessionValidationResult> {
-    const user = this.users.find(candidate => `token-${candidate.id}` === token);
+    const user = this.users.find(
+      candidate => `token-${candidate.id}` === token
+    );
     if (!user) return { session: null, user: null };
-    const session = { id: `session-${user.id}`, userId: user.id, expiresAt: new Date(), fresh: false };
+    const session = {
+      id: `session-${user.id}`,
+      userId: user.id,
+      expiresAt: new Date(),
+      fresh: false
+    };
     return { session, user };
   }
 }
@@ -75,11 +91,20 @@ export function signedInAs(userId: string): { authorization: string } {
  * makeSessionUser('player-a');
  */
 export function makeSessionUser(id: string): SessionUser {
-  return { id, name: null, username: id, email: null, avatarUrl: null, providerId: null, providerUserId: null };
+  return {
+    id,
+    name: null,
+    username: id,
+    email: null,
+    avatarUrl: null,
+    providerId: null,
+    providerUserId: null
+  };
 }
 
 // What the frontend's server sends to prove a forwarded client IP is genuine.
-export const TEST_FRONTEND_PROXY_SECRET = 'test-frontend-proxy-secret-0123456789';
+export const TEST_FRONTEND_PROXY_SECRET =
+  'test-frontend-proxy-secret-0123456789';
 
 export type TestApp = {
   app: App;
@@ -98,21 +123,32 @@ export type TestApp = {
  * const { app } = await buildTestApp({ room: makeRoom(), players: [makePlayer()] });
  * await app.inject({ url: '/rooms/ABC123/players', headers: signedInAs('player-1') });
  */
-export async function buildTestApp(seed: GameSeed, userIds: string[] = []): Promise<TestApp> {
+export async function buildTestApp(
+  seed: GameSeed,
+  userIds: string[] = []
+): Promise<TestApp> {
   const store = await buildStore(seed);
   const bus = new FakeEventBus();
   const ids = [...(seed.players ?? []).map(player => player.id), ...userIds];
   const sessionUsers = ids.map(makeSessionUser);
-  const users = new FakeUserRepository(sessionUsers.map(user => ({ ...user, password: '' })));
+  const users = new FakeUserRepository(
+    sessionUsers.map(user => ({ ...user, password: '' }))
+  );
   const timers = new FakeRoundTimerStore();
   const game = buildGameModules({ store, timerStore: timers, publisher: bus });
   const app = buildApp({
     ...game,
     subscriber: bus,
     sessions: new FakeSessionValidator(sessionUsers),
-    auth: new AuthService(users, new SessionService(new FakeSessionRepository(sessionUsers[0]))),
+    auth: new AuthService(
+      users,
+      new SessionService(new FakeSessionRepository(sessionUsers[0]))
+    ),
     users,
-    readiness: { postgres: new FakeReadinessPostgres(), redis: new FakeReadinessRedis() },
+    readiness: {
+      postgres: new FakeReadinessPostgres(),
+      redis: new FakeReadinessRedis()
+    },
     logger: buildLogger({ consoleOutput: new FakeConsoleOutput() }).logger,
     rateLimit: { frontendProxySecret: TEST_FRONTEND_PROXY_SECRET }
   });

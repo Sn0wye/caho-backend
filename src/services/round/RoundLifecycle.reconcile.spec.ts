@@ -20,10 +20,17 @@ const LONG_AGO = new Date(0);
 
 describe('the startup sweep', () => {
   it('aborts a Round held past a lapsed Judge grace even if play time remains', async () => {
-    const table = await buildTable(tableSeed({
-      rounds: [makeRound({ playDeadline: new Date(Date.now() + 60_000), judgeDeadline: new Date(0) })],
-      playedCards: [makePlayedCards('player-a')]
-    }));
+    const table = await buildTable(
+      tableSeed({
+        rounds: [
+          makeRound({
+            playDeadline: new Date(Date.now() + 60_000),
+            judgeDeadline: new Date(0)
+          })
+        ],
+        playedCards: [makePlayedCards('player-a')]
+      })
+    );
 
     await table.rounds.reconcile();
 
@@ -33,11 +40,18 @@ describe('the startup sweep', () => {
   it('advances a Round whose deadline passed while unsubscribed and leaves the rest', async () => {
     const past = new Date(Date.now() - 60_000);
     const future = new Date(Date.now() + 60_000);
-    const table = await buildTable(tableSeed({
-      room: makeRoom({ judgeId: JUDGE_ID, round: 2 }),
-      rounds: [makeRound({ status: 'ABORTED' }), makeRound({ id: 'round-2', roundNumber: 2, playDeadline: past })]
-    }));
-    const untouched = await buildTable(tableSeed({ rounds: [makeRound({ playDeadline: future })] }));
+    const table = await buildTable(
+      tableSeed({
+        room: makeRoom({ judgeId: JUDGE_ID, round: 2 }),
+        rounds: [
+          makeRound({ status: 'ABORTED' }),
+          makeRound({ id: 'round-2', roundNumber: 2, playDeadline: past })
+        ]
+      })
+    );
+    const untouched = await buildTable(
+      tableSeed({ rounds: [makeRound({ playDeadline: future })] })
+    );
 
     await table.rounds.reconcile();
     await untouched.rounds.reconcile();
@@ -50,9 +64,11 @@ describe('the startup sweep', () => {
 
 describe('the stalled rotation sweep', () => {
   it('rotates into the next Round when an ended Round never rotated', async () => {
-    const table = await buildTable(tableSeed({
-      rounds: [makeRound({ status: 'COMPLETE', updatedAt: LONG_AGO })]
-    }));
+    const table = await buildTable(
+      tableSeed({
+        rounds: [makeRound({ status: 'COMPLETE', updatedAt: LONG_AGO })]
+      })
+    );
 
     await table.rounds.reconcile();
 
@@ -64,10 +80,17 @@ describe('the stalled rotation sweep', () => {
   });
 
   it('opens the Round the Room already moved to, keeping its new Judge', async () => {
-    const table = await buildTable(tableSeed({
-      room: makeRoom({ judgeId: 'player-a', prevJudgeId: JUDGE_ID, round: 2, pickedBlackCards: ['black-1'] }),
-      rounds: [makeRound({ status: 'ABORTED', updatedAt: LONG_AGO })]
-    }));
+    const table = await buildTable(
+      tableSeed({
+        room: makeRoom({
+          judgeId: 'player-a',
+          prevJudgeId: JUDGE_ID,
+          round: 2,
+          pickedBlackCards: ['black-1']
+        }),
+        rounds: [makeRound({ status: 'ABORTED', updatedAt: LONG_AGO })]
+      })
+    );
 
     await table.rounds.reconcile();
 
@@ -75,14 +98,21 @@ describe('the stalled rotation sweep', () => {
       expect.objectContaining({ status: 'PLAYING', judgeId: 'player-a' })
     );
     expect(eventsNamed(table, 'room.round-start')).toEqual([
-      expect.objectContaining({ payload: expect.objectContaining({ roundNumber: 2, judgeId: 'player-a' }) })
+      expect.objectContaining({
+        payload: expect.objectContaining({
+          roundNumber: 2,
+          judgeId: 'player-a'
+        })
+      })
     ]);
   });
 
   it('leaves a just-ended Round to its own rotation', async () => {
-    const table = await buildTable(tableSeed({
-      rounds: [makeRound({ status: 'COMPLETE', updatedAt: new Date() })]
-    }));
+    const table = await buildTable(
+      tableSeed({
+        rounds: [makeRound({ status: 'COMPLETE', updatedAt: new Date() })]
+      })
+    );
 
     await table.rounds.reconcile();
 
@@ -90,19 +120,23 @@ describe('the stalled rotation sweep', () => {
   });
 
   it('still advances expired Rounds when a stalled Round cannot resume', async () => {
-    const table = await buildTable(tableSeed({
-      room: makeRoom({ judgeId: JUDGE_ID, round: 5 }),
-      rounds: [
-        makeRound({ status: 'ABORTED', updatedAt: LONG_AGO }),
-        makeRound({ id: 'round-5', roundNumber: 5, playDeadline: LONG_AGO })
-      ],
-      playedCards: [makePlayedCards('player-a', 'round-5')]
-    }));
+    const table = await buildTable(
+      tableSeed({
+        room: makeRoom({ judgeId: JUDGE_ID, round: 5 }),
+        rounds: [
+          makeRound({ status: 'ABORTED', updatedAt: LONG_AGO }),
+          makeRound({ id: 'round-5', roundNumber: 5, playDeadline: LONG_AGO })
+        ],
+        playedCards: [makePlayedCards('player-a', 'round-5')]
+      })
+    );
 
     await table.rounds.reconcile();
 
     expect(await phaseOf(table, 5)).toBe('JUDGING');
-    const failures = table.output.lines.map(line => JSON.parse(line)).filter(line => line.event === 'round.reconciliation_failed');
+    const failures = table.output.lines
+      .map(line => JSON.parse(line))
+      .filter(line => line.event === 'round.reconciliation_failed');
     expect(failures).toEqual([expect.objectContaining({ roundId: 'round-1' })]);
   });
 });

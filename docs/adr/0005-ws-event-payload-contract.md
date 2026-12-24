@@ -41,7 +41,7 @@ Make the WS payloads a self-describing contract:
   whole IN_PROGRESS snapshot in one message (no `password`). The old per-Player
   update loop and `room.black-card-drawn` are removed.
 - **`room.round-end` is unified and self-contained**: `{ roundNumber, winner |
-  null, winnerId | null, newScore | null, reason: 'picked' | 'aborted' }`. The
+null, winnerId | null, newScore | null, reason: 'picked' | 'aborted' }`. The
   winner's score folds in (no separate `player-update`), and an abort emits it with
   `reason: 'aborted'` before the next `room.round-start`.
 - Round-scoped events (`round-start`, `time-to-judge`, `round-end`) all carry their
