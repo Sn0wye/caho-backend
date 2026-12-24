@@ -4,7 +4,7 @@ import { CardService } from '../CardService';
 import type { IBlackCardDeck } from './IBlackCardDeck';
 
 // Draws from the store's card pool through CardService, which also sets the
-// Room's current Black Card. Taking the store (not CardServiceFactory) lets the
+// Room's current Black Card. Taking the store lets the
 // in-memory store run the same draw as Postgres (issue #24). Mirrors
 // WhiteCardDealer.
 export class BlackCardDeck implements IBlackCardDeck {

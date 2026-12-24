@@ -1,6 +1,6 @@
 import type { WhiteCard } from '@/schemas';
 
-// A drawn Black Card. The shared `@/schemas` BlackCard predates DB-backed cards
+// A drawn Black Card. The shared `blackCard` schema predates DB-backed cards
 // and carries no id; draws need the id to record picks and set the current
 // Black Card, so the card repository owns this fuller shape. See issue #5.
 export interface BlackCard {

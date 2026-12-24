@@ -28,7 +28,6 @@
   "include": [
     "src/**/*",
     "scripts/**/*",
-    ".eslintrc.cjs",
     "drizzle.config.ts",
     "build.ts"
   ],

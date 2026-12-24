@@ -68,18 +68,7 @@ export class CardService {
     return card;
   }
 
-  public async getWhiteCardById(id: string): Promise<WhiteCard | undefined> {
-    return this.cardRepository.findWhiteCardById(id);
-  }
-
   public async getBlackCardById(id: string): Promise<BlackCard | undefined> {
     return this.cardRepository.findBlackCardById(id);
-  }
-
-  public async resetDeck(): Promise<void> {
-    await this.roomRepository.update(this.roomCode, {
-      pickedWhiteCards: [],
-      pickedBlackCards: []
-    });
   }
 }

@@ -12,9 +12,5 @@ export const joinRoomRequest = z.object({
   password: z.string().or(z.null())
 });
 
-export type JoinRoomRequest = z.infer<typeof joinRoomRequest>;
-
 // The joined Room, without its password.
 export const joinRoomResponse = sanitizedRoomSchema;
-
-export type JoinRoomResponse = z.infer<typeof joinRoomResponse>;

@@ -7,8 +7,4 @@ export const signUpRequest = z.object({
   password: passwordField
 });
 
-export type SignUpRequest = z.infer<typeof signUpRequest>;
-
 export const signUpResponse = userSchema.omit({ password: true });
-
-export type SignUpResponse = z.infer<typeof signUpResponse>;

@@ -12,7 +12,6 @@ scripts/
 bench/
 drizzle.config.ts
 **/*.spec.ts
-test.html
 docs/
 docker/
 coverage/

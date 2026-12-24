@@ -162,6 +162,14 @@ async function seedPlayer(
   });
 }
 
+/**
+ * `assertRoundOpen` for plays whose phase is not under test.
+ *
+ * @example
+ * await store.playedCards.createInLockedRound(answer, acceptAnyRound);
+ */
+export function acceptAnyRound(_lockedRound: Round): void {}
+
 export type GameSeed = {
   room: Room;
   players?: Player[];
@@ -188,7 +196,7 @@ export async function seedGame(
     await store.rounds.create(round);
   }
   for (const answer of seed.playedCards ?? []) {
-    await store.playedCards.create(answer);
+    await store.playedCards.createInLockedRound(answer, acceptAnyRound);
   }
 }
 

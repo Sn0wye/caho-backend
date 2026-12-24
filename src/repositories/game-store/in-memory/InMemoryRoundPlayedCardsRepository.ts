@@ -15,32 +15,9 @@ export class InMemoryRoundPlayedCardsRepository
   constructor(private readonly tables: InMemoryGameTables) {}
 
   /**
-   * Record a Player's Played Cards for a Round, all or nothing.
-   *
-   * @example
-   * await store.playedCards.create({ roundId: 'round-1', playerId: 'player-a', whiteCardIds: ['w3', 'w1'] });
-   */
-  async create(
-    answer: CreateRoundPlayedCardDTO
-  ): Promise<Omit<RoundPlayedCard, 'player' | 'whiteCards'>> {
-    this.assertReferencesExist(answer);
-    this.assertFirstAnswer(answer);
-    const now = new Date();
-    const row: PlayedCardsRow = {
-      id: `played-${this.nextId++}`,
-      roundId: answer.roundId,
-      playerId: answer.playerId,
-      whiteCardIds: [...answer.whiteCardIds],
-      createdAt: now,
-      updatedAt: now
-    };
-    this.tables.playedCards.push(row);
-    return { id: row.id, roundId: row.roundId, createdAt: now, updatedAt: now };
-  }
-
-  /**
    * Record a play only if `assertRoundOpen` accepts the Round as stored now.
    * No await separates the check from the write, standing in for the row lock.
+   * All or nothing, like the Postgres transaction.
    *
    * @example
    * await store.playedCards.createInLockedRound(answer, round => assertPlayingPhase(round));
@@ -56,7 +33,19 @@ export class InMemoryRoundPlayedCardsRepository
       );
     }
     assertRoundOpen(structuredClone(round));
-    return await this.create(answer);
+    this.assertReferencesExist(answer);
+    this.assertFirstAnswer(answer);
+    const now = new Date();
+    const row: PlayedCardsRow = {
+      id: `played-${this.nextId++}`,
+      roundId: answer.roundId,
+      playerId: answer.playerId,
+      whiteCardIds: [...answer.whiteCardIds],
+      createdAt: now,
+      updatedAt: now
+    };
+    this.tables.playedCards.push(row);
+    return { id: row.id, roundId: row.roundId, createdAt: now, updatedAt: now };
   }
 
   async findByRoomCodeAndRoundNumber(

@@ -3,6 +3,7 @@ import type { IGameStore } from './IGameStore';
 import {
   type GameStoreHarness,
   ROOM_CODE,
+  acceptAnyRound,
   makePlayer,
   makeRoom,
   makeRound,
@@ -106,10 +107,13 @@ function describePlayedCards(harness: GameStoreHarness): void {
       playerId: 'player-a',
       whiteCardIds: ['w1']
     };
-    await store.playedCards.create(answer);
+    await store.playedCards.createInLockedRound(answer, acceptAnyRound);
 
     await expect(
-      store.playedCards.create({ ...answer, whiteCardIds: ['w2'] })
+      store.playedCards.createInLockedRound(
+        { ...answer, whiteCardIds: ['w2'] },
+        acceptAnyRound
+      )
     ).rejects.toThrow();
 
     const playedCards = await store.playedCards.findByRoomCodeAndRoundNumber(
@@ -128,15 +132,15 @@ function describePlayedCards(harness: GameStoreHarness): void {
     const answer = { roundId: 'round-1', playerId: 'player-a' };
 
     await expect(
-      store.playedCards.create({
-        ...answer,
-        whiteCardIds: ['w1', 'no-such-card']
-      })
+      store.playedCards.createInLockedRound(
+        { ...answer, whiteCardIds: ['w1', 'no-such-card'] },
+        acceptAnyRound
+      )
     ).rejects.toThrow();
-    const retried = await store.playedCards.create({
-      ...answer,
-      whiteCardIds: ['w3', 'w1']
-    });
+    const retried = await store.playedCards.createInLockedRound(
+      { ...answer, whiteCardIds: ['w3', 'w1'] },
+      acceptAnyRound
+    );
 
     const playedCards = await store.playedCards.findByRoomCodeAndRoundNumber(
       ROOM_CODE,

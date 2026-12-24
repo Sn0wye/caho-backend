@@ -313,10 +313,6 @@ export const blackCards = pgTable('black_cards', {
     })
 });
 
-export const roomRelations = relations(rooms, ({ many }) => ({
-  players: many(roomPlayers)
-}));
-
 export const roomPlayersRelations = relations(roomPlayers, ({ one }) => ({
   player: one(users, {
     fields: [roomPlayers.playerId],
@@ -326,22 +322,6 @@ export const roomPlayersRelations = relations(roomPlayers, ({ one }) => ({
     fields: [roomPlayers.roomCode],
     references: [rooms.code]
   })
-}));
-
-export const roundsRelations = relations(rounds, ({ one, many }) => ({
-  room: one(rooms, {
-    fields: [rounds.roomCode],
-    references: [rooms.code]
-  }),
-  judge: one(users, {
-    fields: [rounds.judgeId],
-    references: [users.id]
-  }),
-  roundWinner: one(roundPlayedCards, {
-    fields: [rounds.roundWinnerId],
-    references: [roundPlayedCards.id]
-  }),
-  roundPlayedCards: many(roundPlayedCards)
 }));
 
 export const roundPlayedCardsRelations = relations(
@@ -372,8 +352,3 @@ export const roundPlayedCardWhiteCardsRelations = relations(
     })
   })
 );
-
-export const cardPacksRelations = relations(cardPacks, ({ many }) => ({
-  whiteCards: many(whiteCards),
-  blackCards: many(blackCards)
-}));

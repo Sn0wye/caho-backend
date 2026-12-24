@@ -34,12 +34,4 @@ export class FakeSessionRepository implements ISessionRepository {
   async delete(sessionId: string): Promise<void> {
     this.sessions.delete(sessionId);
   }
-
-  async deleteByUser(userId: string): Promise<void> {
-    for (const [id, session] of this.sessions) {
-      if (session.userId === userId) {
-        this.sessions.delete(id);
-      }
-    }
-  }
 }

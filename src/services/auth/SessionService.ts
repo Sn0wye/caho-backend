@@ -60,8 +60,4 @@ export class SessionService {
   public async invalidateSession(sessionId: string): Promise<void> {
     await this.sessions.delete(sessionId);
   }
-
-  public async invalidateAllSessions(userId: string): Promise<void> {
-    await this.sessions.deleteByUser(userId);
-  }
 }

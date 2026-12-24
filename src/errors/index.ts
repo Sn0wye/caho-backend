@@ -17,6 +17,4 @@ export class UnauthorizedError extends ApplicationError {
 
 export class NotFoundError extends ApplicationError {}
 
-export class UnprocessableEntityError extends ApplicationError {}
-
 export class InternalServerError extends ApplicationError {}
