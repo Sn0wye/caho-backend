@@ -7,8 +7,8 @@ Use Docker, PostgreSQL and Redis. Supply runtime variables from
 Database and Redis URLs must be reachable from the API container.
 
 ```sh
-rtk docker build -t caho-api:local .
-rtk docker run --rm --env-file .env.production -p 8080:8080 caho-api:local
+docker build -t caho-api:local .
+docker run --rm --env-file .env.production -p 8080:8080 caho-api:local
 ```
 
 The image runs migrations and seeds the base card pack before starting the API.
